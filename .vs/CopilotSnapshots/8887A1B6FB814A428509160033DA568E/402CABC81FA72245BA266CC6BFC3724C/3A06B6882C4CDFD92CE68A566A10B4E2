@@ -1,8 +1,0 @@
-﻿{{ $mailTitle }}
-
-{{ $mailMessage }}
-
-رقم المهمة: {{ $task->id }}
-نوع المهمة: {{ $task->task_type ?? 'غير محدد' }}
-الحالة: {{ $task->status ?? 'غير محدد' }}
-الوصف: {{ $task->description ?: 'لا يوجد وصف' }}
