@@ -1,0 +1,55 @@
+﻿<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Customer;
+use App\Models\Site;
+use App\Models\Visit;
+use Carbon\Carbon;
+
+class DashboardController extends Controller
+{
+ public function index()
+{
+    $now = \Carbon\Carbon::now();
+    $year = $now->year;
+
+    // 1. إحصائيات البطاقات والزيارات القادمة (كما هي)
+    $customersCount = \App\Models\Customer::count();
+    $sitesCount = \App\Models\Site::count();
+    $totalVisits = \App\Models\Visit::count();
+    $activeContracts = \App\Models\Site::whereNotNull('contract_end')->where('contract_end', '>=', $now->format('Y-m-d'))->count();
+    $upcomingVisits = \App\Models\Visit::with('site.customer')->where('scheduled_date', '>=', $now->format('Y-m-d'))->where('is_completed', false)->orderBy('scheduled_date', 'asc')->take(4)->get();
+
+    // 2. إحصائيات حالة العقود (كما هي)
+    $contractStats = [
+        'new' => \App\Models\Site::where('contract_start', '>', $now->copy()->subMonth())->count(),
+        'active' => \App\Models\Site::where('contract_end', '>', $now->copy()->addMonth())->count(),
+        'expiring' => \App\Models\Site::whereBetween('contract_end', [$now->format('Y-m-d'), $now->copy()->addMonth()->format('Y-m-d')])->count(),
+        'expired' => \App\Models\Site::where('contract_end', '<', $now->format('Y-m-d'))->count(),
+    ];
+
+    // 3. بيانات الرسم البياني الشهري (بيانات فعلية)
+    $visitsData = [];
+    $contractsData = [];
+    
+    for ($m = 1; $m <= 12; $m++) {
+        // عدد الزيارات المكتملة في هذا الشهر
+        $visitsData[] = \App\Models\Visit::whereMonth('scheduled_date', $m)
+            ->whereYear('scheduled_date', $year)
+            ->where('is_completed', true)
+            ->count();
+
+        // عدد العقود الجديدة التي بدأت في هذا الشهر
+        $contractsData[] = \App\Models\Site::whereMonth('contract_start', $m)
+            ->whereYear('contract_start', $year)
+            ->count();
+    }
+
+    return view('manager.dashboard', compact(
+        'customersCount', 'sitesCount', 'totalVisits', 'activeContracts', 
+        'contractStats', 'upcomingVisits', 'visitsData', 'contractsData'
+    ));
+}
+}

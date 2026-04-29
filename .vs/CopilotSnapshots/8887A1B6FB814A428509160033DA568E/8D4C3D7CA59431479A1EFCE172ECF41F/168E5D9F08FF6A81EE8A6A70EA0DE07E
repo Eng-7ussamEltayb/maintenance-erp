@@ -1,0 +1,30 @@
+﻿<?php
+require __DIR__ . '/../../vendor/autoload.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$engineer = App\Models\User::where('role', 'engineer')->first();
+if (!$engineer) {
+    echo json_encode(['ok' => false, 'error' => 'NO_ENGINEER'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}
+
+$controller = app(App\Http\Controllers\EngineerController::class);
+$request = Illuminate\Http\Request::create('/engineer/dashboard', 'GET', ['tab' => 'overview']);
+app('auth')->login($engineer);
+
+try {
+    $response = $controller->dashboard($request);
+    echo json_encode([
+        'ok' => true,
+        'engineer_id' => $engineer->id,
+        'response_class' => get_class($response),
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+} catch (Throwable $e) {
+    echo json_encode([
+        'ok' => false,
+        'error_class' => get_class($e),
+        'error' => $e->getMessage(),
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}

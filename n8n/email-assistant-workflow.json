@@ -1,0 +1,273 @@
+{
+  "name": "Maintenance ERP - Email Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maintenance-email-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 360]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body ?? $json;\nreturn [{\n  json: {\n    action: b.action || '',\n    company_name: b.company_name || 'الشركة',\n    subject: b.subject || '',\n    context: b.context || '',\n    lang: b.lang || 'ar',\n    type: b.type || 'new',\n    tone: b.tone || 'formal',\n    recipient_name: b.recipient_name || '',\n    recipient_email: b.recipient_email || b.to || '',\n    body: b.body || ''\n  }\n}];"
+      },
+      "id": "2",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 360]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.action}}",
+              "operation": "equal",
+              "value2": "generate_email"
+            }
+          ]
+        }
+      },
+      "id": "3",
+      "name": "IF Generate?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [640, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.action}}",
+              "operation": "equal",
+              "value2": "send_email"
+            }
+          ]
+        }
+      },
+      "id": "4",
+      "name": "IF Send?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [640, 500]
+    },
+    {
+      "parameters": {
+        "jsCode": "const mapLang = { ar: 'Arabic', en: 'English', ar_en: 'Arabic + English' };\nconst mapType = { new: 'New email', reply: 'Reply to email', followup: 'Follow-up', apology: 'Apology / correction', offer: 'Service offer' };\nconst mapTone = { formal: 'Formal', friendly: 'Friendly professional', neutral: 'Neutral', urgent: 'Urgent and clear' };\n\nconst lang = mapLang[$json.lang] || 'Arabic';\nconst type = mapType[$json.type] || 'New email';\nconst tone = mapTone[$json.tone] || 'Formal';\n\nconst recipientNameLine = $json.recipient_name ? `Recipient name: ${$json.recipient_name}` : 'Recipient name: (not provided)';\n\nconst prompt = `You are a senior executive email writer for ${$json.company_name}, a maintenance services company.\n\nTask:\nWrite a production-ready professional email based on the input below.\n\nInput:\n- Subject: ${$json.subject}\n- Context: ${$json.context}\n- Language: ${lang}\n- Email type: ${type}\n- Tone: ${tone}\n- ${recipientNameLine}\n\nHard requirements:\n1) Output ONLY the final email body text. No explanations, no markdown, no code fences.\n2) Keep structure clear: greeting, concise body, clear next step/call-to-action, professional closing.\n3) Keep business language polished, respectful, and practical.\n4) If information is missing, infer safely without inventing sensitive facts.\n5) If language is Arabic, use professional MSA Arabic. If English, use professional business English. If bilingual, provide Arabic first then English with a separator line.\n6) Avoid over-promising, avoid legal claims, avoid aggressive wording.\n7) Keep it concise and ready to send.\n\nReturn the final send-ready email body now.`;\n\nreturn [{ json: { ...$json, prompt, input: prompt } }];"
+      },
+      "id": "5",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 260]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.input }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [1232, 260],
+      "id": "046bf073-b5eb-4053-99b4-b718e9b0751f",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [1104, 480],
+      "id": "871e1648-af41-40fc-9d27-35e3e5289927",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "NzwOhwX9y5uBRTWB",
+          "name": "مدفوع"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [1248, 480],
+      "id": "1900f610-f2b3-438a-a7fc-3efed0171d75",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = ($json.output ?? $json.text ?? $json.response ?? $json.result ?? $json.answer ?? '').toString().trim();\nif (!text) {\n  return [{ json: { success: false, generated_text: '', message: 'No text returned from AI Agent' } }];\n}\nreturn [{ json: { success: true, generated_text: text } }];"
+      },
+      "id": "7",
+      "name": "Extract Generated Text",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1450, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: $json.success, generated_text: $json.generated_text, message: $json.message || null } }}",
+        "options": {}
+      },
+      "id": "8",
+      "name": "Respond Generate",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1660, 260]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { success: false, message: 'Action not supported in n8n. Only generate_email is handled here. send_email is handled by Laravel SMTP settings.' } }}",
+        "options": {}
+      },
+      "id": "11",
+      "name": "Respond Invalid Action",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [860, 660]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "IF Generate?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "IF Send?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Generate?": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Extract Generated Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Generated Text": {
+      "main": [
+        [
+          {
+            "node": "Respond Generate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Send?": {
+      "main": [
+        [
+          {
+            "node": "Respond Invalid Action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Invalid Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "2"
+}

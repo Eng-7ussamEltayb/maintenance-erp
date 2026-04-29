@@ -1,0 +1,603 @@
+﻿@extends('layouts.app')
+
+@section('content')
+<link rel="stylesheet" href="{{ asset('libs/fontawesome-6/css/all.min.css') }}">
+<style>
+    @import url('{{ asset("libs/fonts/tajawal/tajawal.css") }}');
+
+    body { background:#eef2f7; font-family:'Tajawal', sans-serif; }
+    .sidebar { display:none !important; }
+    .main-content { margin:0 !important; width:100% !important; padding:0 !important; }
+    .eng-shell { max-width: 1450px; margin: 0 auto; padding: 24px 18px 60px; }
+    .eng-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+        border-radius: 28px;
+        color:#fff;
+        padding: 28px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, .18);
+        margin-bottom: 18px;
+    }
+    .eng-hero-sub { color:#cbd5e1; font-size:13px; font-weight:700; }
+    .eng-chip { display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.12); padding:8px 12px; border-radius:999px; font-size:12px; font-weight:800; color:#fff; }
+    .eng-top-grid { display:grid; grid-template-columns: 1.5fr 1fr; gap:18px; margin-bottom:18px; }
+    .eng-card {
+        background:#fff;
+        border:1px solid #e2e8f0;
+        border-radius:22px;
+        box-shadow:0 10px 24px rgba(15,23,42,.05);
+        overflow:hidden;
+    }
+    .eng-card-body { padding:20px; }
+    .eng-card-title { font-size:18px; font-weight:900; color:#0f172a; margin-bottom:6px; }
+    .eng-card-sub { color:#64748b; font-size:13px; font-weight:700; margin-bottom:14px; }
+    .hero-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .hero-btn { border:none; border-radius:14px; padding:12px 16px; font-size:13px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:8px; }
+    .hero-btn-light { background:#fff; color:#0f172a; }
+    .hero-btn-dark { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.16); }
+    .stats-grid { display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:12px; margin-bottom:18px; }
+    .stat-box { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; box-shadow:0 8px 18px rgba(15,23,42,.04); }
+    .stat-k { font-size:12px; font-weight:800; color:#64748b; margin-bottom:8px; }
+    .stat-v { font-size:28px; font-weight:900; color:#0f172a; line-height:1; }
+    .stat-help { font-size:11px; font-weight:700; color:#94a3b8; margin-top:8px; }
+    .priority-pill, .status-pill, .doc-pill, .mini-chip {
+        display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:7px 12px; font-size:12px; font-weight:900;
+    }
+    .status-progress { background:#fff7ed; color:#c2410c; }
+    .status-done { background:#dcfce7; color:#166534; }
+    .status-pending { background:#fee2e2; color:#991b1b; }
+    .doc-ok { background:#dcfce7; color:#166534; }
+    .doc-miss { background:#fef3c7; color:#92400e; }
+    .section-tabs { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+    .section-tab {
+        border:1px solid #dbe2ea; background:#fff; color:#334155; border-radius:14px; padding:10px 14px; font-size:13px; font-weight:900; cursor:pointer;
+    }
+    .section-tab.active { background:#0f172a; color:#fff; border-color:#0f172a; }
+    .view-panel { display:none; }
+    .view-panel.active { display:block; }
+    .focus-grid { display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; }
+    .focus-box, .info-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:18px; padding:16px; }
+    .info-list { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px; }
+    .info-item { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:12px; }
+    .info-k { font-size:11px; font-weight:800; color:#64748b; margin-bottom:5px; }
+    .info-v { font-size:14px; font-weight:900; color:#0f172a; line-height:1.8; }
+    .task-list { display:flex; flex-direction:column; gap:14px; }
+    .task-item {
+        border:1px solid #e2e8f0;
+        border-radius:20px;
+        background:#fff;
+        padding:16px;
+        box-shadow:0 8px 20px rgba(15,23,42,.04);
+    }
+    .task-item.overdue { border-color:#fecaca; background:#fffafa; }
+    .task-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+    .task-title { font-size:18px; font-weight:900; color:#0f172a; margin-bottom:4px; }
+    .task-sub { color:#64748b; font-size:13px; font-weight:700; }
+    .task-meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .task-desc { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:14px; color:#334155; font-size:14px; font-weight:700; line-height:1.9; margin-bottom:12px; white-space:pre-line; }
+    .task-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+    .task-grid-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; }
+    .task-grid-k { font-size:11px; font-weight:800; color:#64748b; margin-bottom:5px; }
+    .task-grid-v { font-size:13px; font-weight:900; color:#0f172a; line-height:1.8; }
+    .task-actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .task-btn, .task-link {
+        border:none; border-radius:13px; padding:10px 14px; font-size:12px; font-weight:900; text-decoration:none; display:inline-flex; align-items:center; gap:7px;
+    }
+    .task-btn-dark { background:#0f172a; color:#fff; }
+    .task-btn-light { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+    .task-btn-success { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+    .task-btn-warning { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+    .follow-list, .site-list, .visit-list { display:flex; flex-direction:column; gap:12px; }
+    .follow-item, .site-item, .visit-item { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:14px; }
+    .follow-item.critical { border-color:#fecaca; background:#fffafa; }
+    .site-item.done { border-right:5px solid #10b981; }
+    .site-item.pending { border-right:5px solid #eab308; }
+    .site-item.open { border-right:5px solid #1d4ed8; }
+    .timeline { display:flex; flex-wrap:wrap; gap:8px; }
+    .timeline-step { background:#f8fafc; border:1px solid #e2e8f0; color:#475569; border-radius:999px; padding:7px 10px; font-size:11px; font-weight:900; }
+    .timeline-step.active { background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
+    .section-split { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+    .form-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .field label { display:block; margin-bottom:6px; color:#475569; font-size:12px; font-weight:800; }
+    .field input, .field select, .field textarea {
+        width:100%; border:1px solid #cbd5e1; border-radius:14px; background:#f8fafc; padding:12px; font-size:13px; font-weight:700; color:#0f172a; outline:none;
+    }
+    .field textarea { min-height:120px; resize:vertical; }
+    .inline-form { background:#f8fafc; border:1px solid #e2e8f0; border-radius:18px; padding:16px; margin-top:10px; }
+    .upload-box { background:#f8fafc; border:1px dashed #cbd5e1; border-radius:18px; padding:14px; }
+    .empty-state { text-align:center; padding:42px 16px; color:#64748b; font-weight:800; }
+    .contracts-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+    .contract-box { background:#fff; border:1px solid #e2e8f0; border-radius:18px; padding:16px; }
+    .contracts-list { margin-top:10px; display:flex; flex-direction:column; gap:10px; max-height:280px; overflow:auto; }
+    .contract-item { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; }
+    .alert-inline { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; border-radius:14px; padding:12px 14px; font-size:12px; font-weight:900; margin-bottom:12px; }
+    .swal2-popup { font-family:'Tajawal', sans-serif !important; }
+    @media (max-width: 1100px) {
+        .eng-top-grid, .focus-grid, .section-split, .contracts-grid { grid-template-columns:1fr; }
+        .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .task-grid, .info-list, .form-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    @media (max-width: 700px) {
+        .eng-shell { padding:16px 10px 40px; }
+        .eng-hero { padding:18px; border-radius:20px; }
+        .stats-grid, .task-grid, .info-list, .form-grid { grid-template-columns:1fr; }
+        .hero-actions, .task-actions, .section-tabs { flex-direction:column; }
+        .hero-btn, .task-btn, .task-link, .section-tab { width:100%; justify-content:center; }
+    }
+</style>
+
+@php
+    $activeTab = $activeTab ?? 'overview';
+    $statusTextMap = [
+        'progress' => 'تحت الإجراء',
+        'pending' => 'متأخرة / متوقفة',
+        'done' => 'مكتملة',
+        'canceled' => 'ملغاة',
+    ];
+@endphp
+
+<div class="eng-shell" dir="rtl">
+    <div class="eng-hero">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <div class="eng-chip mb-2"><i class="fas fa-user-gear"></i> لوحة تنفيذ المهندس</div>
+                <h1 style="font-size:30px;font-weight:900;margin:0 0 8px;">مرحبًا م. {{ $engineer->name }}</h1>
+                <div class="eng-hero-sub">لوحة تشغيل ميداني متكاملة لرفع كفاءة التنفيذ وتحسين متابعة مدير الصيانة.</div>
+            </div>
+            <div class="text-start">
+                <div class="eng-chip mb-2"><i class="fas fa-phone"></i> {{ $engineer->phone ?? 'بدون رقم جوال' }}</div>
+                <div class="eng-chip"><i class="fas fa-calendar-day"></i> {{ now()->translatedFormat('l، j F Y') }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box"><div class="stat-k">مهام مفتوحة</div><div class="stat-v">{{ $stats['open_tasks'] }}</div><div class="stat-help">المهام الجارية أو المعلقة</div></div>
+        <div class="stat-box"><div class="stat-k">متأخر</div><div class="stat-v" style="color:#dc2626;">{{ $stats['overdue_tasks'] }}</div><div class="stat-help">تحتاج متابعة فورية</div></div>
+        <div class="stat-box"><div class="stat-k">أولوية عالية</div><div class="stat-v" style="color:#ea580c;">{{ $stats['urgent_tasks'] }}</div><div class="stat-help">مرتفعة أو عاجلة</div></div>
+        <div class="stat-box"><div class="stat-k">توثيق ناقص</div><div class="stat-v" style="color:#ca8a04;">{{ $stats['docs_pending'] }}</div><div class="stat-help">قبل الإغلاق النهائي</div></div>
+        <div class="stat-box"><div class="stat-k">قائمة متابعة</div><div class="stat-v" style="color:#1d4ed8;">{{ $stats['follow_up'] }}</div><div class="stat-help">عناصر تتطلب إجراء</div></div>
+    </div>
+
+    <div class="section-tabs">
+        <button type="button" class="section-tab {{ $activeTab === 'overview' ? 'active' : '' }}" onclick="switchEngTab('overview', this)">نظرة تنفيذية</button>
+        <button type="button" class="section-tab {{ $activeTab === 'tasks' ? 'active' : '' }}" onclick="switchEngTab('tasks', this)">مهامي التنفيذية</button>
+        <button type="button" class="section-tab {{ $activeTab === 'followup' ? 'active' : '' }}" onclick="switchEngTab('followup', this)">يحتاج متابعة</button>
+        <button type="button" class="section-tab {{ $activeTab === 'sites' ? 'active' : '' }}" onclick="switchEngTab('sites', this)">المواقع والعملاء</button>
+        <button type="button" class="section-tab {{ $activeTab === 'visits' ? 'active' : '' }}" onclick="switchEngTab('visits', this)">الزيارات والعقود</button>
+    </div>
+
+    <div id="tab-overview" class="view-panel {{ $activeTab === 'overview' ? 'active' : '' }}">
+        <div class="eng-top-grid">
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">أولوية اليوم</div>
+                    <div class="eng-card-sub">المهمة الأهم الآن حسب التأخير والأولوية وحالة التنفيذ.</div>
+                    @if($todayFocusTask)
+                        <div class="focus-grid">
+                            <div class="focus-box">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                    <div>
+                                        <div class="task-title">{{ $todayFocusTask->site->site_name ?? 'مهمة عامة' }}</div>
+                                        <div class="task-sub">{{ $todayFocusTask->customer->name ?? 'غير مرتبط بعميل' }}</div>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <span class="priority-pill" style="background: {{ $todayFocusTask->priority_color }}15; color: {{ $todayFocusTask->priority_color }};">{{ $todayFocusTask->priority_label }}</span>
+                                        <span class="status-pill {{ $todayFocusTask->status === 'done' ? 'status-done' : ($todayFocusTask->status === 'pending' ? 'status-pending' : 'status-progress') }}">{{ $statusTextMap[$todayFocusTask->status] ?? $todayFocusTask->status }}</span>
+                                    </div>
+                                </div>
+                                <div class="task-desc">{{ $todayFocusTask->description }}</div>
+                                <div class="task-actions">
+                                    <a href="#task-{{ $todayFocusTask->id }}" class="task-link task-btn-light"><i class="fas fa-arrow-down"></i> عرض التفاصيل</a>
+                                    @if($todayFocusTask->site && !empty($todayFocusTask->site->latitude) && !empty($todayFocusTask->site->longitude))
+                                        <a href="https://www.google.com/maps?q={{ $todayFocusTask->site->latitude }},{{ $todayFocusTask->site->longitude }}" target="_blank" class="task-link task-btn-success"><i class="fas fa-location-arrow"></i> الاتجاهات</a>
+                                    @endif
+                                    @if(!empty(optional($todayFocusTask->customer)->phone))
+                                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $todayFocusTask->customer->phone) }}" class="task-link task-btn-warning"><i class="fas fa-phone"></i> اتصال بالعميل</a>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="info-box">
+                                <div class="info-list">
+                                    <div class="info-item"><div class="info-k">مرحلة التنفيذ</div><div class="info-v">{{ $todayFocusTask->execution_stage_label }}</div></div>
+                                    <div class="info-item"><div class="info-k">مدة التنفيذ</div><div class="info-v">{{ $todayFocusTask->duration_text }}</div></div>
+                                    <div class="info-item"><div class="info-k">التوثيق</div><div class="info-v">{{ $todayFocusTask->documentation_completed ? 'مكتمل' : 'غير مكتمل' }}</div></div>
+                                    <div class="info-item"><div class="info-k">آخر تحديث</div><div class="info-v">{{ optional($todayFocusTask->last_progress_at ?? $todayFocusTask->updated_at)->diffForHumans() }}</div></div>
+                                </div>
+                                @if($todayFocusTask->blocked_reason_label)
+                                    <div class="alert-inline mt-3">سبب التعثر الحالي: {{ $todayFocusTask->blocked_reason_label }}@if($todayFocusTask->blocked_reason_note) — {{ $todayFocusTask->blocked_reason_note }}@endif</div>
+                                @endif
+                            </div>
+                        </div>
+                    @else
+                        <div class="empty-state">لا توجد مهام مفتوحة حاليًا. يمكنك مراجعة دليل المواقع أو الزيارات المجدولة.</div>
+                    @endif
+                </div>
+            </div>
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">التوجيه التالي</div>
+                    <div class="eng-card-sub">أفضل مهمة لاحقة للانتقال إليها بعد إغلاق المهمة الحالية.</div>
+                    @if($nextTask)
+                        <div class="focus-box">
+                            <div class="task-title" style="font-size:16px;">{{ $nextTask->site->site_name ?? 'مهمة عامة' }}</div>
+                            <div class="task-sub mb-3">{{ $nextTask->customer->name ?? 'غير مرتبط بعميل' }}</div>
+                            <div class="info-list">
+                                <div class="info-item"><div class="info-k">الأولوية</div><div class="info-v">{{ $nextTask->priority_label }}</div></div>
+                                <div class="info-item"><div class="info-k">المرحلة</div><div class="info-v">{{ $nextTask->execution_stage_label }}</div></div>
+                                <div class="info-item"><div class="info-k">الموقع</div><div class="info-v">{{ $nextTask->site->site_name ?? 'غير محدد' }}</div></div>
+                                <div class="info-item"><div class="info-k">الحالة</div><div class="info-v">{{ $statusTextMap[$nextTask->status] ?? $nextTask->status }}</div></div>
+                            </div>
+                            <div class="task-actions mt-3">
+                                @if($nextTask->site && !empty($nextTask->site->latitude) && !empty($nextTask->site->longitude))
+                                    <a href="https://www.google.com/maps?q={{ $nextTask->site->latitude }},{{ $nextTask->site->longitude }}" target="_blank" class="task-link task-btn-dark"><i class="fas fa-route"></i> ابدأ المسار</a>
+                                @endif
+                                <button type="button" class="task-btn task-btn-light" onclick="switchEngTab('tasks')"><i class="fas fa-list-check"></i> فتح قائمة المهام</button>
+                            </div>
+                        </div>
+                    @else
+                        <div class="empty-state">لا توجد مهمة تالية حالياً.</div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-tasks" class="view-panel {{ $activeTab === 'tasks' ? 'active' : '' }}">
+        <div class="eng-card">
+            <div class="eng-card-body">
+                <div class="eng-card-title">مهامي التنفيذية</div>
+                <div class="eng-card-sub">كل مهمة الآن تعرض الأولوية، حالة التنفيذ اللحظية، التعثر، التوثيق، والمدة بما يفيدك ويفيد مدير الصيانة.</div>
+                <div class="task-list">
+                    @forelse($tasks as $task)
+                        @php
+                            $taskAttachment = $task->attachments->sortByDesc('id')->first();
+                        @endphp
+                        <div class="task-item {{ $task->is_overdue ? 'overdue' : '' }}" id="task-{{ $task->id }}">
+                            <div class="task-head">
+                                <div>
+                                    <div class="task-title">{{ $task->site->site_name ?? 'مهمة عامة' }}</div>
+                                    <div class="task-sub">{{ $task->customer->name ?? 'غير مرتبط بعميل' }} @if($task->site && $task->site->workArea) — {{ $task->site->workArea->name }} @endif</div>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap justify-content-end">
+                                    <span class="priority-pill" style="background: {{ $task->priority_color }}15; color: {{ $task->priority_color }};">{{ $task->priority_label }}</span>
+                                    <span class="status-pill {{ $task->status === 'done' ? 'status-done' : ($task->status === 'pending' ? 'status-pending' : 'status-progress') }}">{{ $statusTextMap[$task->status] ?? $task->status }}</span>
+                                    <span class="doc-pill {{ $task->documentation_completed ? 'doc-ok' : 'doc-miss' }}">{{ $task->documentation_completed ? 'توثيق مكتمل' : 'توثيق مطلوب' }}</span>
+                                </div>
+                            </div>
+
+                            <div class="timeline mb-3">
+                                @foreach($executionStageOptions as $stageValue => $stageLabel)
+                                    <span class="timeline-step {{ $task->execution_stage === $stageValue ? 'active' : '' }}">{{ $stageLabel }}</span>
+                                @endforeach
+                            </div>
+
+                            <div class="task-grid">
+                                <div class="task-grid-box"><div class="task-grid-k">نوع المهمة</div><div class="task-grid-v">{{ $task->task_type === 'visit' ? 'زيارة دورية' : ($task->task_type === 'emergency' ? 'طوارئ' : ($task->task_type === 'extra_visit' ? 'زيارة إضافية' : 'مهمة عامة')) }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">مرحلة التنفيذ</div><div class="task-grid-v">{{ $task->execution_stage_label }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">المدة</div><div class="task-grid-v">{{ $task->duration_text }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">آخر تحديث</div><div class="task-grid-v">{{ optional($task->last_progress_at ?? $task->updated_at)->diffForHumans() }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">وقت الاستلام</div><div class="task-grid-v">{{ optional($task->acknowledged_at)->format('Y-m-d h:i A') ?: 'غير مسجل' }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">وقت الوصول</div><div class="task-grid-v">{{ optional($task->arrived_at)->format('Y-m-d h:i A') ?: 'غير مسجل' }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">الموقع</div><div class="task-grid-v">{{ $task->site->site_name ?? 'لا يوجد موقع' }}</div></div>
+                                <div class="task-grid-box"><div class="task-grid-k">العميل / الجوال</div><div class="task-grid-v">{{ $task->customer->name ?? 'غير محدد' }} @if(!empty(optional($task->customer)->phone))<br>{{ $task->customer->phone }}@endif</div></div>
+                            </div>
+
+                            <div class="task-desc">{{ $task->description }}</div>
+
+                            @if($task->blocked_reason_label)
+                                <div class="alert-inline">سبب التعثر: {{ $task->blocked_reason_label }}@if($task->blocked_reason_note) — {{ $task->blocked_reason_note }}@endif</div>
+                            @endif
+
+                            <div class="section-split">
+                                <div class="inline-form">
+                                    <div class="eng-card-title" style="font-size:16px; margin-bottom:10px;">تحديث التنفيذ</div>
+                                    <form action="{{ route('engineer.tasks.update', $task->id) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="tab" value="tasks">
+                                        <div class="form-grid">
+                                            <div class="field">
+                                                <label>الحالة العامة</label>
+                                                <select name="status" required>
+                                                    <option value="progress" {{ $task->status === 'progress' ? 'selected' : '' }}>تحت الإجراء</option>
+                                                    <option value="pending" {{ $task->status === 'pending' ? 'selected' : '' }}>متأخرة / متوقفة</option>
+                                                    <option value="done" {{ $task->status === 'done' ? 'selected' : '' }}>مكتملة</option>
+                                                </select>
+                                            </div>
+                                            <div class="field">
+                                                <label>مرحلة التنفيذ</label>
+                                                <select name="execution_stage" required>
+                                                    @foreach($executionStageOptions as $stageValue => $stageLabel)
+                                                        <option value="{{ $stageValue }}" {{ $task->execution_stage === $stageValue ? 'selected' : '' }}>{{ $stageLabel }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="field">
+                                                <label>سبب التعثر / التأخير</label>
+                                                <select name="blocked_reason_code">
+                                                    <option value="">بدون سبب</option>
+                                                    @foreach($blockedReasonOptions as $reasonValue => $reasonLabel)
+                                                        <option value="{{ $reasonValue }}" {{ $task->blocked_reason_code === $reasonValue ? 'selected' : '' }}>{{ $reasonLabel }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="field">
+                                                <label>ملاحظة تشغيلية</label>
+                                                <input type="text" name="blocked_reason_note" value="{{ $task->blocked_reason_note }}" placeholder="تفصيل إضافي إن وجد">
+                                            </div>
+                                            <div class="field" style="grid-column:1/-1;">
+                                                <label>التقرير الفني / ما تم عمله</label>
+                                                <textarea name="report" required placeholder="اكتب ما تم تنفيذه، سبب الإيقاف، أو الإجراء التالي المطلوب.">{{ $task->engineer_report }}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="task-actions mt-3">
+                                            <button type="submit" class="task-btn task-btn-dark"><i class="fas fa-floppy-disk"></i> حفظ التحديث</button>
+                                            @if($task->site && !empty($task->site->latitude) && !empty($task->site->longitude))
+                                                <a target="_blank" href="https://www.google.com/maps?q={{ $task->site->latitude }},{{ $task->site->longitude }}" class="task-link task-btn-light"><i class="fas fa-location-dot"></i> فتح الموقع</a>
+                                            @endif
+                                            @if(!empty(optional($task->customer)->phone))
+                                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $task->customer->phone) }}" class="task-link task-btn-warning"><i class="fas fa-phone"></i> اتصال</a>
+                                            @endif
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="inline-form">
+                                    <div class="eng-card-title" style="font-size:16px; margin-bottom:10px;">توثيق المهمة</div>
+                                    @if($task->requires_documentation)
+                                        <div class="upload-box mb-3">
+                                            @if($taskAttachment)
+                                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                                    <div>
+                                                        <div style="font-size:14px;font-weight:900;color:#0f172a;">تم رفع توثيق للمهمة</div>
+                                                        <div style="font-size:12px;font-weight:700;color:#64748b;">{{ $taskAttachment->notes ?: 'بدون ملاحظة' }}</div>
+                                                    </div>
+                                                    <a target="_blank" href="{{ route('engineer.tasks.document.view', $taskAttachment->id) }}" class="task-link task-btn-success"><i class="fas fa-eye"></i> عرض المرفق</a>
+                                                </div>
+                                            @else
+                                                <div style="font-size:13px;font-weight:800;color:#92400e;">يلزم رفع مرفق قبل اعتماد إغلاق المهمة.</div>
+                                            @endif
+                                        </div>
+                                        <form action="{{ route('engineer.tasks.document', $task->id) }}" method="POST" enctype="multipart/form-data">
+                                            @csrf
+                                            <div class="form-grid">
+                                                <div class="field">
+                                                    <label>ملف التوثيق</label>
+                                                    <input type="file" name="file" accept="application/pdf,image/*" required>
+                                                </div>
+                                                <div class="field">
+                                                    <label>ملاحظة على المرفق</label>
+                                                    <input type="text" name="notes" placeholder="مثال: صور قبل وبعد / تقرير فني">
+                                                </div>
+                                            </div>
+                                            <div class="task-actions mt-3">
+                                                <button type="submit" class="task-btn task-btn-success"><i class="fas fa-upload"></i> رفع التوثيق</button>
+                                            </div>
+                                        </form>
+                                    @else
+                                        <div class="empty-state" style="padding:18px 10px;">هذه المهمة لا تشترط توثيقًا قبل الإغلاق.</div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty-state">لا توجد مهام مسندة لك حاليًا.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-followup" class="view-panel {{ $activeTab === 'followup' ? 'active' : '' }}">
+        <div class="eng-card">
+            <div class="eng-card-body">
+                <div class="eng-card-title">العناصر التي تحتاج متابعة</div>
+                <div class="eng-card-sub">هذه القائمة تخدمك وتخدم مدير الصيانة لأنها تُظهر النواقص التشغيلية مباشرة.</div>
+                <div class="follow-list">
+                    @forelse($followUpTasks as $task)
+                        <div class="follow-item {{ ($task->is_overdue || $task->status === 'pending') ? 'critical' : '' }}">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <div class="task-title" style="font-size:16px;">{{ $task->site->site_name ?? 'مهمة عامة' }}</div>
+                                    <div class="task-sub">{{ $task->customer->name ?? 'غير مرتبط بعميل' }}</div>
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    @if($task->is_overdue)<span class="mini-chip" style="background:#fee2e2;color:#991b1b;">متأخرة</span>@endif
+                                    @if($task->status === 'pending')<span class="mini-chip" style="background:#fff7ed;color:#c2410c;">معلقة</span>@endif
+                                    @if($task->requires_documentation && !$task->documentation_completed)<span class="mini-chip" style="background:#fef3c7;color:#92400e;">توثيق ناقص</span>@endif
+                                    @if(blank(trim((string)$task->engineer_report)))<span class="mini-chip" style="background:#e0f2fe;color:#0369a1;">تقرير ناقص</span>@endif
+                                </div>
+                            </div>
+                            <div class="task-actions mt-3">
+                                <button type="button" class="task-btn task-btn-dark" onclick="switchEngTab('tasks'); location.hash = 'task-{{ $task->id }}';"><i class="fas fa-list-check"></i> فتح المهمة</button>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty-state">لا توجد عناصر معلقة في قائمة المتابعة حالياً.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-sites" class="view-panel {{ $activeTab === 'sites' ? 'active' : '' }}">
+        <div class="section-split">
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">المواقع والعملاء</div>
+                    <div class="eng-card-sub">بيانات ميدانية مباشرة تساعدك على التنفيذ وتقلل الرجوع للإدارة.</div>
+                    <div class="site-list">
+                        @forelse($sites as $site)
+                            @php
+                                $stateClass = in_array($site->id, $doneSiteIds) ? 'done' : (in_array($site->id, $pendingSiteIds) ? 'pending' : 'open');
+                            @endphp
+                            <div class="site-item {{ $stateClass }}">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                    <div>
+                                        <div class="task-title" style="font-size:16px;">{{ $site->site_name }}</div>
+                                        <div class="task-sub">{{ optional($site->customer)->name ?? 'عميل غير مسجل' }} @if($site->workArea) — {{ $site->workArea->name }} @endif</div>
+                                    </div>
+                                    <div class="d-flex gap-2">
+                                        @if(!empty(optional($site->customer)->phone))
+                                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $site->customer->phone) }}" class="task-link task-btn-warning"><i class="fas fa-phone"></i></a>
+                                        @endif
+                                        @if(!empty($site->latitude) && !empty($site->longitude))
+                                            <a target="_blank" href="https://www.google.com/maps?q={{ $site->latitude }},{{ $site->longitude }}" class="task-link task-btn-light"><i class="fas fa-location-dot"></i></a>
+                                        @endif
+                                        <form action="{{ route('engineer.tasks.start_manual', $site->id) }}" method="POST" class="m-0">
+                                            @csrf
+                                            <button type="submit" class="task-btn task-btn-dark"><i class="fas fa-play"></i> ابدأ مهمة</button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="task-grid mt-3">
+                                    <div class="task-grid-box"><div class="task-grid-k">العقد</div><div class="task-grid-v">{{ $site->contract_start ?? '—' }}<br>{{ $site->contract_end ?? '—' }}</div></div>
+                                    <div class="task-grid-box"><div class="task-grid-k">الزيارات الدورية</div><div class="task-grid-v">{{ $site->routine_visits ?? 0 }}</div></div>
+                                    <div class="task-grid-box"><div class="task-grid-k">زيارات الطوارئ</div><div class="task-grid-v">{{ $site->emergency_visits ?? 0 }}</div></div>
+                                    <div class="task-grid-box"><div class="task-grid-k">الوصف</div><div class="task-grid-v">{{ $site->work_description ?? 'لا توجد تعليمات مسجلة' }}</div></div>
+                                </div>
+                            </div>
+                        @empty
+                            <div class="empty-state">لا توجد مواقع ضمن منطقة عملك حالياً.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">مناطق العمل</div>
+                    <div class="eng-card-sub">نظرة مختصرة على المناطق والمواقع التابعة لك.</div>
+                    @forelse($engineerAreas as $area)
+                        @php $areaSites = $sitesByArea->get($area->id, collect()); @endphp
+                        <div class="contract-box mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div class="task-title" style="font-size:16px;">{{ $area->name }}</div>
+                                <span class="mini-chip" style="background:#eff6ff;color:#1d4ed8;">{{ $areaSites->count() }} موقع</span>
+                            </div>
+                            <div class="contracts-list">
+                                @foreach($areaSites->take(6) as $site)
+                                    <div class="contract-item">
+                                        <div class="task-title" style="font-size:14px;">{{ $site->site_name }}</div>
+                                        <div class="task-sub">{{ optional($site->customer)->name ?? 'غير محدد' }}</div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty-state">لم يتم تخصيص مناطق عمل لك بعد.</div>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-visits" class="view-panel {{ $activeTab === 'visits' ? 'active' : '' }}">
+        <div class="section-split">
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">زيارات الشهر الجاري</div>
+                    <div class="eng-card-sub">متابعة الزيارات الشهرية والتوثيق المرتبط بها.</div>
+                    <div class="visit-list">
+                        @forelse($currentMonthVisits as $item)
+                            @php
+                                $visit = $item->visit;
+                                $isOverdue = \Carbon\Carbon::parse($visit->scheduled_date)->lt(today()) && !$visit->is_completed;
+                                $latestAtt = $visit->attachments->sortByDesc('id')->first();
+                            @endphp
+                            <div class="visit-item {{ $isOverdue ? 'critical' : '' }}">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                    <div>
+                                        <div class="task-title" style="font-size:16px;">{{ $item->site_name }}</div>
+                                        <div class="task-sub">{{ optional($item->customer)->name ?? 'غير محدد' }}</div>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <span class="mini-chip" style="background:{{ $visit->is_completed ? '#dcfce7' : ($isOverdue ? '#fee2e2' : '#fef3c7') }}; color:{{ $visit->is_completed ? '#166534' : ($isOverdue ? '#991b1b' : '#92400e') }};">{{ $visit->is_completed ? 'مكتملة' : ($isOverdue ? 'تاريخ مضى' : 'قادمة') }}</span>
+                                        <span class="mini-chip" style="background:#eff6ff;color:#1d4ed8;">{{ \Carbon\Carbon::parse($visit->scheduled_date)->format('Y-m-d') }}</span>
+                                    </div>
+                                </div>
+                                <div class="task-actions">
+                                    <form action="{{ route('visits.toggle', $visit->id) }}" method="POST" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="task-btn {{ $visit->is_completed ? 'task-btn-success' : 'task-btn-light' }}"><i class="fas fa-check-circle"></i> {{ $visit->is_completed ? 'مكتملة' : 'تغيير الحالة' }}</button>
+                                    </form>
+                                    @if($latestAtt)
+                                        <a target="_blank" href="{{ route('visits.document.view', $latestAtt->id) }}" class="task-link task-btn-success"><i class="fas fa-eye"></i> عرض التوثيق</a>
+                                    @endif
+                                </div>
+                                @if($visit->is_completed)
+                                    <form action="{{ route('visits.document', $visit->id) }}" method="POST" enctype="multipart/form-data" class="inline-form mt-3">
+                                        @csrf
+                                        <div class="form-grid">
+                                            <div class="field"><label>رفع / استبدال التوثيق</label><input type="file" name="file" accept="application/pdf,image/*" required></div>
+                                            <div class="field"><label>ملاحظات</label><input type="text" name="notes" placeholder="ملاحظات التوثيق"></div>
+                                        </div>
+                                        <div class="task-actions mt-3"><button type="submit" class="task-btn task-btn-success"><i class="fas fa-upload"></i> حفظ توثيق الزيارة</button></div>
+                                    </form>
+                                @endif
+                            </div>
+                        @empty
+                            <div class="empty-state">لا توجد زيارات مجدولة هذا الشهر ضمن مناطقك.</div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+            <div class="eng-card">
+                <div class="eng-card-body">
+                    <div class="eng-card-title">العقود في مناطقك</div>
+                    <div class="eng-card-sub">ملخص يساعدك على فهم وضع المواقع التي تخدمها.</div>
+                    <div class="contracts-grid">
+                        <div class="contract-box"><div class="task-title" style="font-size:16px; color:#047857;">سارية</div><div class="stat-v" style="font-size:24px; color:#047857;">{{ $contractsActive->count() }}</div><div class="contracts-list">@foreach($contractsActive->take(5) as $site)<div class="contract-item"><div class="task-title" style="font-size:14px;">{{ $site->site_name }}</div><div class="task-sub">{{ optional($site->customer)->name ?? 'غير محدد' }}</div></div>@endforeach</div></div>
+                        <div class="contract-box"><div class="task-title" style="font-size:16px; color:#c2410c;">تنتهي قريبًا</div><div class="stat-v" style="font-size:24px; color:#c2410c;">{{ $contractsExpiringSoon->count() }}</div><div class="contracts-list">@foreach($contractsExpiringSoon->take(5) as $site)<div class="contract-item"><div class="task-title" style="font-size:14px;">{{ $site->site_name }}</div><div class="task-sub">{{ optional($site->customer)->name ?? 'غير محدد' }}</div></div>@endforeach</div></div>
+                        <div class="contract-box"><div class="task-title" style="font-size:16px; color:#b91c1c;">منتهية</div><div class="stat-v" style="font-size:24px; color:#b91c1c;">{{ $contractsExpired->count() }}</div><div class="contracts-list">@foreach($contractsExpired->take(5) as $site)<div class="contract-item"><div class="task-title" style="font-size:14px;">{{ $site->site_name }}</div><div class="task-sub">{{ optional($site->customer)->name ?? 'غير محدد' }}</div></div>@endforeach</div></div>
+                        <div class="contract-box"><div class="task-title" style="font-size:16px; color:#1d4ed8;">قادمة</div><div class="stat-v" style="font-size:24px; color:#1d4ed8;">{{ $contractsUpcoming->count() }}</div><div class="contracts-list">@foreach($contractsUpcoming->take(5) as $site)<div class="contract-item"><div class="task-title" style="font-size:14px;">{{ $site->site_name }}</div><div class="task-sub">{{ optional($site->customer)->name ?? 'غير محدد' }}</div></div>@endforeach</div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="engTabForm" method="GET" action="{{ route('engineer.dashboard') }}" style="display:none;">
+    <input type="hidden" name="tab" id="engTabInput" value="{{ $activeTab }}">
+</form>
+
+<script src="{{ asset('libs/sweetalert2/sweetalert2.all.min.js') }}"></script>
+<script>
+    function switchEngTab(tab, button = null) {
+        document.querySelectorAll('.view-panel').forEach(panel => panel.classList.remove('active'));
+        document.querySelectorAll('.section-tab').forEach(btn => btn.classList.remove('active'));
+
+        const panel = document.getElementById('tab-' + tab);
+        if (panel) panel.classList.add('active');
+
+        if (button) {
+            button.classList.add('active');
+        } else {
+            const matched = Array.from(document.querySelectorAll('.section-tab')).find(btn => btn.textContent.trim().includes(
+                tab === 'overview' ? 'نظرة' :
+                tab === 'tasks' ? 'مهامي' :
+                tab === 'followup' ? 'متابعة' :
+                tab === 'sites' ? 'المواقع' : 'الزيارات'
+            ));
+            if (matched) matched.classList.add('active');
+        }
+
+        const input = document.getElementById('engTabInput');
+        if (input) input.value = tab;
+        window.history.replaceState({}, '', '{{ route('engineer.dashboard') }}?tab=' + tab);
+    }
+
+    @if(session('success'))
+    Swal.fire({ icon: 'success', title: 'تم', text: @json(session('success')), confirmButtonColor: '#1d4ed8' }).then(() => {
+        @if(session('next_location_url'))
+        window.open(@json(session('next_location_url')), '_blank');
+        @endif
+    });
+    @endif
+
+    @if(session('error'))
+    Swal.fire({ icon: 'warning', title: 'تنبيه', text: @json(session('error')), confirmButtonColor: '#b32025' });
+    @endif
+</script>
+@endsection

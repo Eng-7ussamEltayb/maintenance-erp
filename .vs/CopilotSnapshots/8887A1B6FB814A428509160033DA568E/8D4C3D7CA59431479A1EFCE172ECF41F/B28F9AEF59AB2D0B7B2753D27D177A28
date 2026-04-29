@@ -1,0 +1,392 @@
+﻿@extends('layouts.app')
+
+@section('content')
+@php
+    $dbPlans = collect();
+    if (!empty($owner->upgrade_plans_json)) {
+        $decoded = json_decode($owner->upgrade_plans_json, true);
+        if (is_array($decoded)) {
+            $dbPlans = collect($decoded)->filter(function ($item) {
+                return is_array($item) && !empty($item['name']) && !empty($item['price']);
+            })->values();
+        }
+    }
+
+    $tiers = collect([
+        [
+            'name' => 'الباقة الأساسية',
+            'tag' => 'Current',
+            'highlight' => false,
+            'strength' => 45,
+            'price' => data_get($dbPlans, '0.price', '149 ريال / شهر'),
+            'features' => [
+                'إدارة العملاء والمواقع والعقود والزيارات (كما هو بالموقع الحالي).',
+                'إدارة المهام للمهندسين مع تتبع الحالة.',
+                'إدارة المرفقات الأساسية وربطها بالعميل/الموقع.',
+                'صلاحيات المستخدمين الأساسية + لوحة تشغيل يومية.',
+                'دعم فني قياسي خلال ساعات العمل.',
+            ],
+        ],
+        [
+            'name' => 'الباقة الاحترافية',
+            'tag' => 'Most Popular',
+            'highlight' => true,
+            'strength' => 78,
+            'price' => data_get($dbPlans, '1.price', ($owner->upgrade_price ?: '299 ريال / شهر')),
+            'features' => [
+                'كل مزايا الباقة الأساسية + تحسينات سرعة وتجربة الاستخدام.',
+                'مساحة مرفقات أكبر (حتى 5x) مع تنظيم أفضل للأرشفة.',
+                'تقارير تشغيل وKPI أوسع للعقود والزيارات والمهندسين.',
+                'إشعارات متعددة القنوات (Email + WhatsApp + Telegram + SMS).',
+                'صلاحيات أدق + سجل تدقيق (Audit Trail) موسع.',
+            ],
+        ],
+        [
+            'name' => 'الباقة المتقدمة',
+            'tag' => 'Elite',
+            'highlight' => false,
+            'strength' => 96,
+            'price' => data_get($dbPlans, '2.price', '599 ريال / شهر'),
+            'features' => [
+                'منصة ذكية متكاملة: مساعد صيانة يفهم بياناتك الفعلية لحظيًا.',
+                'أتمتة متقدمة للعمليات: SLA وتصعيد تلقائي وقواعد ذكية بدون تدخل يدوي.',
+                'تحليلات تنبؤية للأعطال والتأخير وربحية العقود (لوحة ذكاء أعمال).',
+                'تطبيق ميداني متقدم: GPS Check-in + قبل/بعد + توقيع العميل + Offline.',
+                'تكاملات API وWebhook وتهيئة Enterprise مع دعم أولوية عالية.',
+            ],
+        ],
+    ]);
+
+    $strengthLabel = function ($value) {
+        $v = (int) $value;
+        if ($v >= 90) return 'عرض جبار';
+        if ($v >= 75) return 'عرض قوي جدًا';
+        if ($v >= 55) return 'عرض قوي';
+        return 'عرض مناسب';
+    };
+@endphp
+
+<style>
+.upgrade-wrap { width: 100%; max-width: none; margin: 0; }
+.upgrade-hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(15,23,42,.25);
+    margin-bottom: 14px;
+}
+.upgrade-title { font-size: 28px; font-weight: 900; margin: 0 0 8px; }
+.upgrade-sub { opacity: .9; font-weight: 600; margin: 0; }
+.upgrade-layout {
+    display: grid;
+    grid-template-columns: 1.65fr .95fr;
+    gap: 14px;
+    align-items: start;
+}
+.plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+}
+.plan-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 6px 16px rgba(15,23,42,.06);
+}
+.plan-card.featured {
+    border-color: #f59e0b;
+    box-shadow: 0 10px 25px rgba(245,158,11,.2);
+}
+.plan-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 10px;
+}
+.plan-name { font-size: 20px; font-weight: 900; color: #0f172a; }
+.plan-tag {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 4px 10px;
+}
+.plan-price { font-size: 29px; font-weight: 900; color: #111827; margin-bottom: 8px; }
+.power-label { font-size: 12px; color: #64748b; font-weight: 800; margin-bottom: 6px; }
+.power-line {
+    background: #e2e8f0;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+.power-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #22c55e 0%, #f59e0b 65%, #ef4444 100%);
+}
+.power-grade {
+    font-size: 12px;
+    font-weight: 900;
+    color: #7c2d12;
+    margin-bottom: 12px;
+}
+.plan-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.plan-list li {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.65;
+}
+
+.plan-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.pick-btn {
+    border: 1px solid #1d4ed8;
+    background: linear-gradient(135deg, #1d4ed8, #1e40af);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(37,99,235,.24);
+}
+
+.pick-btn:hover { opacity: .92; }
+
+.request-panel {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(15,23,42,.06);
+    overflow: hidden;
+    position: sticky;
+    top: 16px;
+}
+
+.request-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.request-title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.request-body { padding: 14px; }
+
+.status-alert {
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.status-alert.success {
+    background: #ecfdf5;
+    border: 1px solid #86efac;
+    color: #166534;
+}
+
+.status-alert.error {
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    color: #991b1b;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.form-label { color: #334155; font-size: 12px; font-weight: 800; }
+
+.form-input,
+.form-textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 10px 11px;
+    outline: none;
+    transition: border-color .18s, box-shadow .18s;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(96,165,250,.18);
+}
+
+.form-textarea { min-height: 105px; resize: vertical; line-height: 1.8; }
+
+.field-error { color: #b91c1c; font-size: 11px; font-weight: 800; margin-top: 2px; }
+
+.submit-btn {
+    width: 100%;
+    border: 1px solid #0f766e;
+    background: linear-gradient(135deg, #0f766e, #115e59);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(15,118,110,.24);
+}
+
+.submit-btn:hover { opacity: .93; }
+
+@media (max-width: 1080px) {
+    .upgrade-layout { grid-template-columns: 1fr; }
+    .request-panel { position: static; }
+}
+</style>
+
+<div class="upgrade-wrap">
+    <div class="upgrade-hero">
+        <h1 class="upgrade-title">ترقية النسخة المتقدمة (V2)</h1>
+        <p class="upgrade-sub">اختر الباقة المناسبة، ثم أرسل طلب الترقية مباشرة. سيتم الإرسال إلى بريد المالك وحفظ الطلب في جدول المالك.</p>
+    </div>
+
+    @if(session('success'))
+        <div class="status-alert success">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="status-alert error">{{ session('error') }}</div>
+    @endif
+
+    <div class="upgrade-layout">
+        <div class="plans-grid">
+            @foreach($tiers as $plan)
+                @php
+                    $strength = max(0, min(100, (int) ($plan['strength'] ?? 0)));
+                    $items = collect($plan['features'] ?? [])->filter()->values();
+                @endphp
+                <div class="plan-card {{ !empty($plan['highlight']) ? 'featured' : '' }}">
+                    <div class="plan-top">
+                        <div class="plan-name">{{ $plan['name'] }}</div>
+                        @if(!empty($plan['tag']))
+                            <span class="plan-tag">{{ $plan['tag'] }}</span>
+                        @endif
+                    </div>
+                    <div class="plan-price">{{ $plan['price'] }}</div>
+
+                    <div class="power-label">قوة العرض: {{ $strength }}%</div>
+                    <div class="power-line">
+                        <div class="power-fill" style="width: {{ $strength }}%;"></div>
+                    </div>
+                    <div class="power-grade">{{ $strengthLabel($strength) }}</div>
+
+                    <ul class="plan-list">
+                        @foreach($items as $item)
+                            <li>✅ {{ $item }}</li>
+                        @endforeach
+                    </ul>
+
+                    <div class="plan-actions">
+                        <button
+                            type="button"
+                            class="pick-btn"
+                            data-plan-name="{{ $plan['name'] }}"
+                            data-plan-price="{{ $plan['price'] }}"
+                        >
+                            اختيار هذه الباقة
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <aside class="request-panel" id="upgrade-request-panel">
+            <div class="request-head">
+                <h2 class="request-title">طلب الترقية</h2>
+            </div>
+            <div class="request-body">
+                <form method="POST" action="{{ route('upgrade.request') }}">
+                    @csrf
+
+                    <div class="form-group">
+                        <label class="form-label">الباقة المختارة</label>
+                        <input id="plan_name" type="text" name="plan_name" class="form-input" value="{{ old('plan_name') }}" required readonly>
+                        @error('plan_name')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">السعر</label>
+                        <input id="plan_price" type="text" name="plan_price" class="form-input" value="{{ old('plan_price') }}" required readonly>
+                        @error('plan_price')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الاسم</label>
+                        <input type="text" name="name" class="form-input" value="{{ old('name') }}" required>
+                        @error('name')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">البريد الإلكتروني</label>
+                        <input type="email" name="email" class="form-input" value="{{ old('email') }}" required>
+                        @error('email')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">الهاتف</label>
+                        <input type="text" name="phone" class="form-input" value="{{ old('phone') }}">
+                        @error('phone')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">ملاحظات</label>
+                        <textarea name="note" class="form-textarea" placeholder="أي تفاصيل إضافية لطلبك...">{{ old('note') }}</textarea>
+                        @error('note')<div class="field-error">{{ $message }}</div>@enderror
+                    </div>
+
+                    <button type="submit" class="submit-btn">إرسال طلب الترقية</button>
+                </form>
+            </div>
+        </aside>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const planNameInput = document.getElementById('plan_name');
+        const planPriceInput = document.getElementById('plan_price');
+        const requestPanel = document.getElementById('upgrade-request-panel');
+
+        document.querySelectorAll('.pick-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const name = btn.getAttribute('data-plan-name') || '';
+                const price = btn.getAttribute('data-plan-price') || '';
+
+                if (planNameInput) planNameInput.value = name;
+                if (planPriceInput) planPriceInput.value = price;
+
+                if (requestPanel) {
+                    requestPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    });
+</script>
+@endsection

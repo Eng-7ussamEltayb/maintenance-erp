@@ -1,0 +1,16 @@
+@font-face {
+    font-family: 'ArialCustom';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Arial');
+}
+
+body {
+    font-family: 'ArialCustom', Arial, sans-serif;
+    font-weight: bold;
+    background-color: #f4f4f4;
+    margin: 0;
+}
+
+h1, h2, h3, input, select, button, textarea, .sidebar a {
+    font-family: 'ArialCustom', Arial, sans-serif;
+    font-weight: bold;
+}

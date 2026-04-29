@@ -1,0 +1,376 @@
+﻿@php
+    $settings = \App\Models\Setting::first();
+    $faviconUrl = $settings?->logo_url ?: asset('favicon.ico');
+    $faviconType = $settings?->logo_url ? 'image/png' : 'image/x-icon';
+@endphp
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - Maintenance ERP</title>
+    <link rel="icon" type="{{ $faviconType }}" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 1rem;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #111827);
+            background-size: 200% 200%;
+            animation: gradientShift 14s ease infinite;
+        }
+
+        body::before,
+        body::after {
+            content: "";
+            position: absolute;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.35;
+            z-index: 1;
+            animation: floatOrb 12s ease-in-out infinite;
+        }
+
+        body::before {
+            top: -100px;
+            right: -80px;
+            background: #ef4444;
+        }
+
+        body::after {
+            bottom: -140px;
+            left: -60px;
+            background: #3b82f6;
+            animation-delay: 2s;
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 450px;
+            margin: 0 1rem;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 1rem;
+            padding: 2.25rem;
+            box-shadow: 0 22px 50px -20px rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            animation: cardEnter .6s ease-out;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo-section svg {
+            color: #dc2626;
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .brand-title {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #0f172a;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+        }
+
+        .welcome-text {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-text h1 {
+            font-size: 1.5rem;
+            color: #111827;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-text p {
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            color: #111827;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper svg.icon-main {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            color: #6b7280;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 0.7rem 2.5rem 0.7rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            background-color: rgba(255, 255, 255, 0.95);
+            color: #111827;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+        }
+
+        .toggle-password {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .toggle-password:hover { color: #111827; }
+        .toggle-password svg { width: 1rem; height: 1rem; }
+
+        .options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .remember-me input {
+            cursor: pointer;
+            accent-color: #dc2626;
+        }
+
+        .remember-me label {
+            font-size: 0.875rem;
+            color: #4b5563;
+            cursor: pointer;
+        }
+
+        .forgot-pass {
+            font-size: 0.875rem;
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .forgot-pass:hover { text-decoration: underline; }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+            color: #ffffff;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px -10px rgba(220, 38, 38, 0.7);
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+        }
+
+        .footer-text a {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-text a:hover { text-decoration: underline; }
+
+        .error-msg {
+            background-color: rgba(254, 226, 226, 0.95);
+            color: #991b1b;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            text-align: center;
+            border: 1px solid #f87171;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-18px) translateX(12px); }
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(12px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 1.5rem;
+                margin: 0;
+            }
+
+            .brand-title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+
+</head>
+<body>
+<!-- Loader -->
+<div id="loader">
+  <div class="spinner"></div>
+</div>
+
+    <div class="login-card">
+        
+        <div class="logo-section">
+@if($settings && $settings->logo_url)
+            <img src="{{ $settings->logo_url }}" alt="Logo" style="max-height: 60px; max-width: 100%; border-radius: 6px; margin-bottom: 10px;">
+            @else
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+            </svg>
+            @endif
+           
+        </div>
+ <h2 class="brand-title" >Maintenance ERP</h2>
+        
+
+        @if ($errors->any())
+            <div class="error-msg">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <form action="{{ route('login.post') }}" method="POST">
+            @csrf
+            
+            <div class="form-group">
+                <label for="email">البريد الإلكتروني</label>
+                <div class="input-wrapper">
+                    <svg class="icon-main" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <input type="email" id="email" name="email" placeholder="name@company.com" required autofocus>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">كلمة المرور</label>
+                <div class="input-wrapper">
+                    <svg class="icon-main" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                    
+                    <button type="button" class="toggle-password" onclick="togglePassword()" id="eyeBtn">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="options-row">
+                <div class="remember-me">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">تذكرني</label>
+                </div>
+                <a href="#" class="forgot-pass">نسيت كلمة المرور؟</a>
+            </div>
+
+            <button type="submit" class="btn-submit">تسجيل الدخول</button>
+        </form>
+
+        <div class="footer-text">
+            <a href="#">تواصل مع الإدارة</a>
+        </div>
+
+    </div>
+
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeBtn = document.getElementById('eyeBtn');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>`;
+            } else {
+                passwordInput.type = 'password';
+                eyeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+

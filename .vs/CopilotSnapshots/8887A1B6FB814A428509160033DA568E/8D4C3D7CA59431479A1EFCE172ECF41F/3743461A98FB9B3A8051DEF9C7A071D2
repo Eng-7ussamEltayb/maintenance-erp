@@ -1,0 +1,55 @@
+﻿<?php
+require __DIR__ . '/../../vendor/autoload.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$engineer = App\Models\User::where('role', 'engineer')->first();
+if (!$engineer) {
+    echo json_encode(['ok' => false, 'error' => 'NO_ENGINEER'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}
+
+app('auth')->login($engineer);
+
+$task = App\Models\Task::create([
+    'task_scope' => 'general',
+    'task_type' => 'general',
+    'priority_level' => 'high',
+    'engineer_id' => $engineer->id,
+    'engineer_ids' => json_encode([$engineer->id]),
+    'description' => 'مهمة اختبار لدورة تنفيذ المهندس الجديدة.',
+    'requires_documentation' => false,
+    'status' => 'progress',
+    'execution_stage' => 'assigned',
+]);
+
+$request = Illuminate\Http\Request::create('/engineer/task/update/' . $task->id, 'PUT', [
+    'status' => 'progress',
+    'execution_stage' => 'in_progress',
+    'blocked_reason_code' => '',
+    'blocked_reason_note' => '',
+    'report' => 'تم بدء التنفيذ الميداني بنجاح وتحديث المرحلة.',
+]);
+
+$controller = app(App\Http\Controllers\EngineerController::class);
+
+try {
+    $response = $controller->updateTask($request, $task->id);
+    $task->refresh();
+    echo json_encode([
+        'ok' => true,
+        'response_class' => get_class($response),
+        'task_id' => $task->id,
+        'status' => $task->status,
+        'execution_stage' => $task->execution_stage,
+        'started_at' => (string) $task->started_at,
+        'last_progress_at' => (string) $task->last_progress_at,
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+} catch (Throwable $e) {
+    echo json_encode([
+        'ok' => false,
+        'error_class' => get_class($e),
+        'error' => $e->getMessage(),
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}

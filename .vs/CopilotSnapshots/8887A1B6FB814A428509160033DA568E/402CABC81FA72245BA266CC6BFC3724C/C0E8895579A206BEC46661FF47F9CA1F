@@ -1,0 +1,32 @@
+﻿<?php
+
+namespace App\Mail;
+
+use App\Models\Task;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Queue\SerializesModels;
+
+class TaskAssignedNotification extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public $task;
+    public $mailTitle;
+    public $mailMessage;
+    public $mailSubject;
+
+    public function __construct(Task $task)
+    {
+        $this->task = $task;
+        $this->mailSubject = 'مهمة جديدة';
+        $this->mailTitle = 'تم إسناد مهمة جديدة';
+        $this->mailMessage = 'تم إسناد مهمة جديدة إليك. يرجى مراجعتها في النظام.';
+    }
+
+    public function build()
+    {
+        return $this->subject($this->mailSubject)
+            ->text('emails.task_assigned_plain');
+    }
+}

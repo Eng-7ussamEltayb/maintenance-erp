@@ -1,0 +1,170 @@
+﻿<?php
+
+namespace App\Http\Controllers;
+
+use App\Mail\ContactMessageMail;
+use App\Models\Owner;
+use App\Models\Setting;
+use Illuminate\Http\Request;
+use Illuminate\Mail\MailManager;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+class ContactController extends Controller
+{
+    public function index()
+    {
+        $owner = Owner::first() ?? new Owner();
+        $settings = Setting::first();
+
+        $recipientEmail = $owner->email ?: ($settings?->mail_from_address ?: null);
+        $isMailReady = $this->isMailReady($settings, $recipientEmail);
+
+        return view('manager.contact', compact('owner', 'settings', 'recipientEmail', 'isMailReady'));
+    }
+
+    public function send(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:40',
+            'subject' => 'required|string|max:180',
+            'message' => 'required|string|max:5000',
+        ], [
+            'name.required' => 'يرجى إدخال الاسم.',
+            'email.required' => 'يرجى إدخال البريد الإلكتروني.',
+            'email.email' => 'صيغة البريد الإلكتروني غير صحيحة.',
+            'subject.required' => 'يرجى إدخال عنوان الرسالة.',
+            'message.required' => 'يرجى كتابة محتوى الرسالة.',
+        ]);
+
+        $owner = Owner::first() ?? new Owner();
+        $settings = Setting::first();
+        $recipientEmail = $owner->email ?: ($settings?->mail_from_address ?: null);
+
+        if (!$recipientEmail || !filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+            return back()->withInput()->with('error', 'لا يوجد بريد استقبال صالح. حدّث بريد الشركة أولًا من بيانات المالك.');
+        }
+
+        $mailer = $this->prepareConfiguredMailer($settings, 'contact_form');
+        if (!$mailer) {
+            return back()->withInput()->with('error', 'تعذر إرسال الرسالة لأن إعدادات البريد غير مكتملة أو غير مفعلة.');
+        }
+
+        try {
+            Mail::mailer($mailer)
+                ->to($recipientEmail)
+                ->send(new ContactMessageMail($validated, $owner));
+
+            return back()->with('success', 'تم إرسال رسالتك بنجاح، وسيتم التواصل معك قريبًا.');
+        } catch (\Throwable $e) {
+            Log::error('[CONTACT] Failed to send contact form email', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withInput()->with('error', 'حدث خطأ أثناء الإرسال. تأكد من إعدادات البريد وحاول مرة أخرى.');
+        }
+    }
+
+    private function isMailReady(?Setting $settings, ?string $recipientEmail): bool
+    {
+        if (!$settings || !$settings->mail_enabled || !$recipientEmail) {
+            return false;
+        }
+
+        if (!filter_var($recipientEmail, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        if (($settings->mail_mailer ?: 'smtp') !== 'smtp') {
+            return true;
+        }
+
+        return !empty($settings->mail_host)
+            && !empty($settings->mail_port)
+            && !empty($settings->mail_from_address);
+    }
+
+    private function prepareConfiguredMailer(?Setting $settings, string $context): ?string
+    {
+        if (!$settings || !$settings->mail_enabled) {
+            Log::warning('[CONTACT] Mail disabled or missing settings row', ['context' => $context]);
+            return null;
+        }
+
+        $mailer = $settings->mail_mailer ?: 'smtp';
+        $transportConfig = $this->resolveSmtpTransportConfig($settings->mail_encryption);
+        $fromAddress = $settings->mail_from_address ?: config('mail.from.address');
+        $fromName = $settings->mail_from_name ?: config('mail.from.name');
+        $ehloDomain = $this->resolveEhloDomain($fromAddress, $settings->mail_host);
+
+        if ($mailer === 'smtp') {
+            $missing = [];
+
+            if (empty($settings->mail_host)) {
+                $missing[] = 'mail_host';
+            }
+            if (empty($settings->mail_port)) {
+                $missing[] = 'mail_port';
+            }
+            if (empty($fromAddress)) {
+                $missing[] = 'mail_from_address';
+            }
+
+            if (!empty($missing)) {
+                Log::warning('[CONTACT] SMTP settings incomplete', [
+                    'context' => $context,
+                    'missing' => $missing,
+                ]);
+                return null;
+            }
+        }
+
+        config([
+            'mail.default' => $mailer,
+            'mail.from.address' => $fromAddress,
+            'mail.from.name' => $fromName,
+            'mail.mailers.smtp.transport' => 'smtp',
+            'mail.mailers.smtp.host' => $settings->mail_host,
+            'mail.mailers.smtp.port' => (int) $settings->mail_port,
+            'mail.mailers.smtp.username' => $settings->mail_username,
+            'mail.mailers.smtp.password' => $settings->mail_password,
+            'mail.mailers.smtp.scheme' => $transportConfig['scheme'],
+            'mail.mailers.smtp.auto_tls' => $transportConfig['auto_tls'],
+            'mail.mailers.smtp.timeout' => 30,
+            'mail.mailers.smtp.local_domain' => $ehloDomain,
+        ]);
+
+        app(MailManager::class)->purge($mailer);
+
+        return $mailer;
+    }
+
+    private function resolveSmtpTransportConfig(?string $encryption): array
+    {
+        return match ($encryption) {
+            'ssl' => ['scheme' => 'smtps', 'auto_tls' => false],
+            'tls' => ['scheme' => 'smtp', 'auto_tls' => true],
+            default => ['scheme' => 'smtp', 'auto_tls' => false],
+        };
+    }
+
+    private function resolveEhloDomain(?string $fromAddress, ?string $mailHost): string
+    {
+        if (!empty($fromAddress) && str_contains($fromAddress, '@')) {
+            $domain = trim((string) substr(strrchr($fromAddress, '@'), 1));
+            if (!empty($domain)) {
+                return $domain;
+            }
+        }
+
+        if (!empty($mailHost)) {
+            return (string) $mailHost;
+        }
+
+        return 'localhost';
+    }
+}
+

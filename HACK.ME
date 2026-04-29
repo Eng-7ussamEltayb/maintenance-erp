@@ -1,0 +1,149 @@
+├── app/
+│   ├── Http/
+│   │   └── Controllers/
+│   │       ├── AttachmentController.php
+│   │       ├── AuthController.php
+│   │       ├── ContractController.php
+│   │       ├── Controller.php
+│   │       ├── CustomerController.php
+│   │       ├── DashboardController.php
+│   │       ├── EngineerController.php
+│   │       ├── SettingController.php
+│   │       ├── SiteController.php
+│   │       ├── TaskController.php
+│   │       ├── UserController.php
+│   │       ├── VisitController.php
+│   │       └── WorkAreaController.php
+│   ├── Models/
+│   │   ├── Attachment.php
+│   │   ├── Customer.php
+│   │   ├── JobSite.php
+│   │   ├── Setting.php
+│   │   ├── Site.php
+│   │   ├── Task.php
+│   │   ├── User.php
+│   │   ├── Visit.php
+│   │   └── WorkArea.php
+│   └── Providers/
+│       └── AppServiceProvider.php
+├── bootstrap/
+│   ├── cache/
+│   ├── app.php
+│   └── providers.php
+├── config/
+│   ├── app.php
+│   ├── auth.php
+│   ├── cache.php
+│   ├── database.php
+│   ├── filesystems.php
+│   ├── logging.php
+│   ├── mail.php
+│   ├── queue.php
+│   ├── services.php
+│   └── session.php
+├── database/
+│   ├── factories/
+│   │   └── UserFactory.php
+│   ├── migrations/
+│   │   ├── 0001_01_01_000000_create_users_table.php
+│   │   ├── 0001_01_01_000001_create_cache_table.php
+│   │   ├── 0001_01_01_000002_create_jobs_table.php
+│   │   ├── 2026_03_09_002130_create_customers_table.php
+│   │   ├── 2026_03_09_004107_create_job_sites_table.php
+│   │   ├── 2026_03_09_211255_create_sites_table.php
+│   │   ├── 2026_03_12_014209_create_visits_table.php
+│   │   ├── 2026_03_12_030831_add_unified_number_to_customers_table.php
+│   │   ├── 2026_03_12_183910_create_settings_table.php
+│   │   ├── 2026_03_12_192325_create_attachments_table.php
+│   │   ├── 2026_03_12_192731_add_status_to_visits_table.php
+│   │   ├── 2026_03_13_003243_add_phone_and_role_to_users_table.php
+│   │   ├── 2026_03_13_003349_create_tasks_table.php
+│   │   ├── 2026_03_14_000248_create_work_areas_table.php
+│   │   ├── 2026_03_14_012952_add_role_to_users_table.php
+│   │   ├── 2026_03_14_014952_add_scheduled_date_to_tasks_table.php
+│   │   ├── 2026_03_14_182946_add_user_id_to_tasks_table.php
+│   │   └── 2026_03_14_205256_add_work_area_id_to_users_table.php
+│   ├── seeders/
+│   │   └── DatabaseSeeder.php
+│   ├── .gitignore
+│   └── database.sqlite
+├── public/
+│   ├── css/
+│   │   └── style.css
+│   ├── images/
+│   │   └── bg.png
+│   ├── storage/
+│   │   └── attachments/
+│   │       ├── aqBn6sa0GvO8UJym2otuKu2kQDqSPU5Ep8coTaXQ.png
+│   │       ├── avVIehHo0Wu2ym2D1LEZn7ja6WdVI4nsqa3iERP4.pdf
+│   │       ├── cNWv7pkC8YoX8xb1lbQXQMZ95ykJ3ljQoTxJhKxl.png
+│   │       ├── d08ha2S3BRQ5EaVe3mCTg5z2o42wBtgn9TOswzPA.png
+│   │       ├── EzgV0u09LyZDK74osppQviisHy8Ep1i9hQpknJcA.png
+│   │       ├── XaEnGUwmp1EVfgaix82cVj8THxi2q4c1fWUWoAA4.png
+│   │       └── zs4GmFOTHaoAJX078GGr38HercYeZaGd0eskmb2g.png
+│   ├── .gitignore
+│   ├── .htaccess
+│   ├── favicon.ico
+│   ├── index.php
+│   └── robots.txt
+├── resources/
+│   ├── css/
+│   │   └── app.css
+│   ├── js/
+│   │   ├── app.js
+│   │   └── bootstrap.js
+│   └── views/
+│       ├── engineer/
+│       │   ├── partials/
+│       │   │   └── update_modal.blade.php
+│       │   ├── dashboard.blade.php
+│       │   ├── engineer_dash.blade.php
+│       │   └── profile.blade.php
+│       ├── layouts/
+│       │   └── app.blade.php
+│       ├── manager/
+│       │   ├── users/
+│       │   ├── archive_customers.blade.php
+│       │   ├── attachments.blade.php
+│       │   ├── contact.blade.php
+│       │   ├── contracts.blade.php
+│       │   ├── create_attachment.blade.php
+│       │   ├── create_customer.blade.php
+│       │   ├── create_site.blade.php
+│       │   ├── customers.blade.php
+│       │   ├── dashboard.blade.php
+│       │   ├── edit_attachment.blade.php
+│       │   ├── edit_customer.blade.php
+│       │   ├── edit_site.blade.php
+│       │   ├── settings.blade.php
+│       │   ├── show_attachment.blade.php
+│       │   ├── sites.blade.php
+│       │   ├── tasks.blade.php
+│       │   ├── users.blade.php
+│       │   ├── visit_attachments.blade.php
+│       │   ├── visits.blade.php
+│       │   └── work_areas.blade.php
+│       └── login.blade.php
+├── routes/
+│   ├── console.php
+│   └── web.php
+└── storage/
+    ├── app/
+    │   ├── private/
+    │   │   └── .gitignore
+    │   ├── public/
+    │   │   ├── attachments/
+    │   │   │   ├── aqBn6sa0GvO8UJym2otuKu2kQDqSPU5Ep8coTaXQ.png
+    │   │   │   ├── avVIehHo0Wu2ym2D1LEZn7ja6WdVI4nsqa3iERP4.pdf
+    │   │   │   ├── cNWv7pkC8YoX8xb1lbQXQMZ95ykJ3ljQoTxJhKxl.png
+    │   │   │   ├── d08ha2S3BRQ5EaVe3mCTg5z2o42wBtgn9TOswzPA.png
+    │   │   │   ├── EzgV0u09LyZDK74osppQviisHy8Ep1i9hQpknJcA.png
+    │   │   │   ├── XaEnGUwmp1EVfgaix82cVj8THxi2q4c1fWUWoAA4.png
+    │   │   │   └── zs4GmFOTHaoAJX078GGr38HercYeZaGd0eskmb2g.png
+    │   │   └── .gitignore
+    │   └── .gitignore
+    └── framework/
+        ├── cache/
+        │   └── data/
+        │       └── .gitignore
+        └── .gitignore

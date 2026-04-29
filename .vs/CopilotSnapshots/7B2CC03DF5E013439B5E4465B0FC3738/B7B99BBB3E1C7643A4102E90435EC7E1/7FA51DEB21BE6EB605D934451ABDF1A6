@@ -1,0 +1,795 @@
+﻿@php
+    $settings = \App\Models\Setting::first();
+    $faviconUrl = $settings?->logo_url ?: asset('favicon.ico');
+    $faviconType = $settings?->logo_url ? 'image/png' : 'image/x-icon';
+    $backgroundUrl = $settings?->background_url ?: asset('images/bg.png');
+
+    $features = [
+        ['label' => 'إدارة الأصول الذكية', 'icon' => 'gear'],
+        ['label' => 'صيانة وقائية آلية', 'icon' => 'clipboard'],
+        ['label' => 'تتبع الأعطال الفوري', 'icon' => 'alert'],
+        ['label' => 'تقارير تحليلية شاملة', 'icon' => 'screen'],
+        ['label' => 'تكامل سلس مع الأنظمة الأخرى', 'icon' => 'link'],
+        ['label' => 'دعم فني 24/7', 'icon' => 'headset'],
+    ];
+@endphp
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | Maintenance ERP</title>
+    <link rel="icon" type="{{ $faviconType }}" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+    <link href="{{ asset('libs/fonts/cairo/cairo.css') }}" rel="stylesheet">
+
+    <style>
+        :root {
+            --brand: #cf2027;
+            --brand-dark: #b91920;
+            --text-dark: #111827;
+            --text-muted: #6b7280;
+            --line: #e5e7eb;
+            --panel-dark: rgba(15, 23, 42, 0.58);
+            --panel-glow: rgba(137, 233, 255, 0.9);
+            --card-shadow: 0 28px 80px rgba(2, 6, 23, 0.48);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Cairo", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            overflow-x: hidden;
+            background:
+                linear-gradient(135deg, rgba(4, 8, 20, 0.94), rgba(12, 18, 33, 0.9)),
+                #070b14;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, rgba(6, 10, 20, 0.45), rgba(6, 10, 20, 0.45)), url('{{ $backgroundUrl }}') center/cover no-repeat;
+            opacity: 0.55;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            inset: 6% 8%;
+            border-radius: 36px;
+            background: radial-gradient(circle at center, rgba(125, 211, 252, 0.08), transparent 62%);
+            filter: blur(18px);
+            pointer-events: none;
+        }
+
+        .login-shell {
+            width: 100%;
+            max-width: 1350px;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 250px;
+            align-items: center;
+            gap: 26px;
+        }
+
+        .login-stage {
+            position: relative;
+            border-radius: 34px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .login-stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 34px;
+            border: 2px solid rgba(165, 243, 252, 0.74);
+            box-shadow:
+                0 0 18px rgba(125, 211, 252, 0.95),
+                0 0 46px rgba(125, 211, 252, 0.45),
+                inset 0 0 12px rgba(255, 255, 255, 0.15);
+            pointer-events: none;
+            animation: pulseBorder 4s ease-in-out infinite;
+        }
+
+        .login-stage::after {
+            content: "";
+            position: absolute;
+            inset: -10px;
+            border-radius: 42px;
+            background:
+                radial-gradient(circle at 14% 12%, rgba(255, 255, 255, 0.9), transparent 18%),
+                radial-gradient(circle at 78% 10%, rgba(125, 211, 252, 0.85), transparent 16%),
+                radial-gradient(circle at 88% 75%, rgba(255, 255, 255, 0.75), transparent 14%),
+                radial-gradient(circle at 14% 88%, rgba(125, 211, 252, 0.5), transparent 18%);
+            filter: blur(10px);
+            opacity: 0.95;
+            pointer-events: none;
+        }
+
+        .login-frame {
+            min-height: 620px;
+            display: grid;
+            grid-template-columns: minmax(330px, 0.95fr) minmax(420px, 1.05fr);
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-panel {
+            background: rgba(255, 255, 255, 0.96);
+            padding: 42px 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .form-panel::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(180deg, rgba(229, 231, 235, 0), rgba(209, 213, 219, 0.9), rgba(229, 231, 235, 0));
+        }
+
+        .form-box {
+            width: 100%;
+            max-width: 310px;
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-weight: 800;
+            font-size: 29px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand);
+            overflow: hidden;
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .form-subtitle {
+            text-align: center;
+            color: #4b5563;
+            font-size: 15px;
+            margin-bottom: 28px;
+        }
+
+        .error-box {
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            background: rgba(254, 242, 242, 0.96);
+            color: #b91c1c;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+
+        .field label {
+            display: block;
+            color: #111827;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            height: 48px;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: #f3f6ff;
+            padding: 0 14px 0 42px;
+            color: #111827;
+            outline: none;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+        }
+
+        .input-wrap input:focus {
+            background: #fff;
+            border-color: rgba(207, 32, 39, 0.6);
+            box-shadow: 0 0 0 4px rgba(207, 32, 39, 0.12);
+        }
+
+        .input-icon,
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-icon {
+            left: 13px;
+            pointer-events: none;
+        }
+
+        .toggle-password {
+            right: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .input-icon svg,
+        .toggle-password svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 10px 0 16px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .remember-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .remember-label input {
+            accent-color: var(--brand);
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 50px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #ff4b4b, var(--brand));
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 16px 26px -18px rgba(207, 32, 39, 0.95);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 20px 30px -16px rgba(207, 32, 39, 0.95);
+        }
+
+        .support-note {
+            margin-top: 14px;
+            text-align: center;
+            color: #b45309;
+            font-size: 13px;
+        }
+
+        .support-note a {
+            color: #b45309;
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        .support-note a:hover {
+            text-decoration: underline;
+        }
+
+        .hero-panel {
+            position: relative;
+            background:
+                linear-gradient(180deg, rgba(215, 38, 45, 0.98), rgba(164, 23, 29, 0.96)),
+                var(--brand);
+            color: #fff;
+            padding: 38px 38px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .hero-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.14), transparent 28%),
+                radial-gradient(circle at 78% 78%, rgba(255, 255, 255, 0.1), transparent 24%);
+            pointer-events: none;
+        }
+
+        .hero-top,
+        .hero-bottom {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 7px 14px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffe8e8;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 26px;
+        }
+
+        .hero-title {
+            font-size: 32px;
+            line-height: 1.35;
+            font-weight: 900;
+            margin-bottom: 14px;
+        }
+
+        .hero-title span {
+            display: block;
+            font-size: 28px;
+        }
+
+        .hero-copy {
+            max-width: 430px;
+            font-size: 15px;
+            line-height: 1.95;
+            color: rgba(255, 244, 244, 0.92);
+            margin-bottom: 28px;
+        }
+
+        .hero-stats {
+            display: flex;
+            align-items: stretch;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            min-width: 128px;
+            padding: 14px 16px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(8px);
+        }
+
+        .hero-stat strong {
+            display: block;
+            font-size: 24px;
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .hero-stat span {
+            display: block;
+            font-size: 12px;
+            color: rgba(255, 244, 244, 0.88);
+        }
+
+        .hero-list {
+            list-style: none;
+            margin-top: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .hero-list li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 248, 248, 0.95);
+        }
+
+        .hero-list li::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffd54f;
+            box-shadow: 0 0 12px rgba(255, 213, 79, 0.75);
+            flex-shrink: 0;
+        }
+
+        .hero-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .palette-dots {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(17, 24, 39, 0.88);
+            padding: 10px 16px;
+            border-radius: 999px;
+            box-shadow: 0 18px 30px -20px rgba(0, 0, 0, 0.7);
+        }
+
+        .palette-dots span {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .palette-dots span:nth-child(1) { background: #ff5a5f; }
+        .palette-dots span:nth-child(2) { background: #ffbf00; }
+        .palette-dots span:nth-child(3) { background: #00d26a; }
+        .palette-dots span:nth-child(4) { background: #14b8ff; }
+        .palette-dots span:nth-child(5) { background: #ffffff; }
+
+        .hero-copyline {
+            font-size: 13px;
+            color: rgba(255, 240, 240, 0.88);
+        }
+
+        .features-panel {
+            padding: 10px 0;
+            color: #f8fafc;
+        }
+
+        .features-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: #f8fafc;
+            text-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .feature-item span {
+            line-height: 1.6;
+        }
+
+        .feature-icon {
+            width: 28px;
+            height: 28px;
+            color: #d9f7ff;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.32));
+        }
+
+        .feature-spark {
+            width: 46px;
+            height: 46px;
+            margin: 18px 0 0 auto;
+            color: rgba(255, 255, 255, 0.88);
+            animation: floatSpark 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseBorder {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow:
+                    0 0 18px rgba(125, 211, 252, 0.85),
+                    0 0 46px rgba(125, 211, 252, 0.4),
+                    inset 0 0 12px rgba(255, 255, 255, 0.12);
+            }
+            50% {
+                transform: scale(1.004);
+                box-shadow:
+                    0 0 24px rgba(191, 239, 255, 1),
+                    0 0 62px rgba(125, 211, 252, 0.58),
+                    inset 0 0 18px rgba(255, 255, 255, 0.18);
+            }
+        }
+
+        @keyframes floatSpark {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @media (max-width: 1180px) {
+            .login-shell {
+                grid-template-columns: 1fr;
+                max-width: 1020px;
+            }
+
+            .features-panel {
+                padding: 0 18px;
+            }
+
+            .features-list {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 14px 24px;
+            }
+
+            .feature-spark {
+                display: none;
+            }
+        }
+
+        @media (max-width: 900px) {
+            body {
+                padding: 16px;
+            }
+
+            .login-frame {
+                grid-template-columns: 1fr;
+            }
+
+            .form-panel::after {
+                display: none;
+            }
+
+            .hero-panel {
+                order: -1;
+                min-height: 380px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .login-stage,
+            .login-stage::before {
+                border-radius: 24px;
+            }
+
+            .login-frame {
+                min-height: auto;
+            }
+
+            .form-panel,
+            .hero-panel {
+                padding: 26px 20px;
+            }
+
+            .hero-title {
+                font-size: 26px;
+            }
+
+            .hero-title span {
+                font-size: 24px;
+            }
+
+            .hero-copy {
+                font-size: 14px;
+            }
+
+            .hero-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .features-list {
+                grid-template-columns: 1fr;
+            }
+
+            .feature-item {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-shell">
+        <main class="login-stage">
+            <div class="login-frame">
+                <section class="form-panel">
+                    <div class="form-box">
+                        <div class="brand-row">
+                            <div class="brand-logo">
+                                @if($settings && $settings->logo_url)
+                                    <img src="{{ $settings->logo_url }}" alt="Logo">
+                                @else
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 2l1.6 3.24 3.58.52-2.59 2.52.61 3.56L12 10.1l-3.2 1.74.61-3.56L6.82 5.76l3.58-.52L12 2z"></path>
+                                        <circle cx="12" cy="12" r="3.2"></circle>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"></path>
+                                    </svg>
+                                @endif
+                            </div>
+                            <div>Maintenance ERP</div>
+                        </div>
+
+                        <p class="form-subtitle">تسجيل الدخول للوصول إلى لوحة التحكم</p>
+
+                        @if ($errors->any())
+                            <div class="error-box">{{ $errors->first() }}</div>
+                        @endif
+
+                        <form action="{{ route('login.post') }}" method="POST" novalidate>
+                            @csrf
+
+                            <div class="field">
+                                <label for="email">البريد الإلكتروني</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+                                            <circle cx="12" cy="7" r="4"></circle>
+                                        </svg>
+                                    </span>
+                                    <input type="email" id="email" name="email" value="{{ old('email') }}" placeholder="admin@waleed.com" required autofocus>
+                                </div>
+                            </div>
+
+                            <div class="field">
+                                <label for="password">كلمة المرور</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect width="18" height="11" x="3" y="11" rx="2"></rect>
+                                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                        </svg>
+                                    </span>
+                                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                                    <button type="button" class="toggle-password" id="eyeBtn" aria-label="إظهار أو إخفاء كلمة المرور" onclick="togglePassword()">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                                            <circle cx="12" cy="12" r="3"></circle>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="remember-row">
+                                <label class="remember-label" for="remember">
+                                    <input type="checkbox" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                                    <span>تذكرني</span>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="login-btn">دخول إلى النظام</button>
+                        </form>
+
+                        <div class="support-note">تحتاج مساعدة <a href="#">تواصل مع الإدارة</a></div>
+                    </div>
+                </section>
+
+                <section class="hero-panel">
+                    <div class="hero-top">
+                        <span class="hero-badge">نظام إدارة الصيانة الذكي</span>
+                        <h1 class="hero-title">
+                            مرحبا بك في منصة
+                            <span>Maintenance ERP</span>
+                        </h1>
+                        <p class="hero-copy">
+                            إدارة شاملة للأصول والمواقع والزيارات والمهام والمرفقات مع متابعة مباشرة لحالة العقود وتدفق فرق الهندسة.
+                        </p>
+
+                        <div class="hero-stats">
+                            <div class="hero-stat">
+                                <strong>ERP</strong>
+                                <span>تحكم مركزي</span>
+                            </div>
+                            <div class="hero-stat">
+                                <strong>24/7</strong>
+                                <span>متابعة مستمرة</span>
+                            </div>
+                        </div>
+
+                        <ul class="hero-list">
+                            <li>إدارة الأصول الذكية</li>
+                            <li>صيانة وقائية آلية</li>
+                            <li>تتبع الأعطال الفوري</li>
+                            <li>تقارير تحليلية شاملة</li>
+                            <li>تكامل سلس مع الأنظمة الأخرى</li>
+                        </ul>
+                    </div>
+
+                    <div class="hero-bottom">
+                        <div class="hero-footer">
+                            <div class="palette-dots" aria-hidden="true">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </div>
+                            <div class="hero-copyline">© Maintenance ERP {{ date('Y') }}</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <aside class="features-panel" aria-label="مزايا النظام">
+            <ul class="features-list">
+                @foreach($features as $feature)
+                    <li class="feature-item">
+                        <span>{{ $feature['label'] }}</span>
+                        @if($feature['icon'] === 'gear')
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0A1.65 1.65 0 0 0 9 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        @elseif($feature['icon'] === 'clipboard')
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"></path><path d="M10 2h4a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2V4a2 2 0 0 1 2-2z"></path><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>
+                        @elseif($feature['icon'] === 'alert')
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" x2="12" y1="9" y2="13"></line><line x1="12" x2="12.01" y1="17" y2="17"></line></svg>
+                        @elseif($feature['icon'] === 'screen')
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M7 20h10"></path><path d="M12 16v4"></path><path d="m8 11 2.5-2.5L13 11l3-3"></path></svg>
+                        @elseif($feature['icon'] === 'link')
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        @else
+                            <svg class="feature-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11v2a4 4 0 0 0 4 4h1v-6H7a4 4 0 0 0-4 4Z"></path><path d="M21 11v2a4 4 0 0 1-4 4h-1v-6h1a4 4 0 0 1 4 4Z"></path><path d="M4 11a8 8 0 0 1 16 0"></path></svg>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+
+            <svg class="feature-spark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5c.34 0 .65.2.79.51l1.66 3.66 3.92.36c.35.03.65.27.76.61.1.34 0 .7-.26.94l-2.97 2.63.87 3.88a1 1 0 0 1-1.47 1.08L12 14.02l-3.3 2.15a1 1 0 0 1-1.47-1.08l.87-3.88-2.97-2.63a1 1 0 0 1 .5-1.75l3.92-.36 1.66-3.66c.14-.31.45-.51.79-.51Z"></path>
+            </svg>
+        </aside>
+    </div>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const eyeBtn = document.getElementById('eyeBtn');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                eyeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path><line x1="2" x2="22" y1="2" y2="22"></line></svg>`;
+            } else {
+                input.type = 'password';
+                eyeBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+            }
+        }
+    </script>
+</body>
+</html>

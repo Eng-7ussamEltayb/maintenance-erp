@@ -1,0 +1,783 @@
+﻿@extends('layouts.app')
+
+@section('content')
+<link rel="stylesheet" href="{{ asset('libs/fontawesome-6/css/all.min.css') }}">
+
+<style>
+    @import url('{{ asset("libs/fonts/tajawal/tajawal.css") }}');
+
+    i.fas, i.fa-solid, i.fa, i.far, i.fab { font-family: "Font Awesome 6 Free" !important; font-weight: 900 !important; }
+    body { background-color: #f0f4f8; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .sidebar { display: none !important; }
+    .main-content { margin: 0 !important; width: 100% !important; padding: 0 !important; }
+
+    .app-wrapper { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #f4f7fb; padding-bottom: 90px; position: relative; overflow-x: hidden; }
+
+    .header-premium {
+        background: linear-gradient(135deg, #8a1418 0%, #b32025 100%);
+        padding: 35px 25px 70px;
+        border-bottom-left-radius: 40px; border-bottom-right-radius: 40px;
+        color: white; box-shadow: 0 10px 30px rgba(179, 32, 37, 0.2);
+    }
+
+    .stats-container { display: flex; justify-content: space-between; gap: 12px; padding: 0 20px; margin-top: -45px; position: relative; z-index: 10; }
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+        flex: 1; border-radius: 20px; padding: 15px 5px; text-align: center;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.06); border: 2px solid transparent;
+        transition: all 0.3s; cursor: pointer;
+    }
+    .stat-card.active-filter { border-color: #b32025; transform: translateY(-5px); box-shadow: 0 12px 30px rgba(179, 32, 37, 0.15); }
+    .stat-num { font-size: 1.6rem; font-weight: 900; line-height: 1; margin-bottom: 4px; }
+    .stat-label { font-size: 0.7rem; font-weight: 800; color: #64748b; }
+
+    .premium-card {
+        background: white; border-radius: 24px; padding: 20px; margin: 0 20px 15px;
+        border: 1px solid rgba(0,0,0,0.03); box-shadow: 0 6px 20px rgba(0,0,0,0.03); transition: 0.3s;
+    }
+    .status-badge { padding: 6px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 900; }
+    .bg-soft-success { background: #dcfce7; color: #166534; }
+    .bg-soft-warning { background: #fef9c3; color: #854d0e; }
+    .bg-soft-danger { background: #fee2e2; color: #991b1b; }
+    .bg-soft-primary { background: #dbeafe; color: #1d4ed8; }
+    .bg-soft-slate { background: #e2e8f0; color: #334155; }
+
+    .btn-action-main {
+        background: #1e293b; color: white; border-radius: 14px; padding: 14px;
+        font-weight: 800; border: none; width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px;
+    }
+    .btn-circle {
+        width: 48px; height: 48px; border-radius: 14px; display: flex; justify-content: center; align-items: center;
+        background: #f8fafc; border: 1px solid #e2e8f0; color: #b32025; text-decoration: none;
+    }
+
+    .view-section { display: none; animation: fadeIn 0.4s ease-out forwards; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .smart-tabs {
+        background: white; border-radius: 30px; padding: 6px; margin: 25px 20px;
+        display: flex; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;
+        flex-wrap: wrap;
+    }
+
+    .priority-pill, .mini-chip {
+        display:inline-flex; align-items:center; gap:5px; border-radius:999px; padding:4px 10px; font-size:11px; font-weight:900;
+    }
+    .task-meta-row { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px; }
+    .task-mini-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; margin-top:10px; }
+    .task-mini-box { background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:10px; }
+    .task-mini-box .k { font-size:11px; color:#64748b; font-weight:800; margin-bottom:4px; }
+    .task-mini-box .v { font-size:12px; color:#0f172a; font-weight:900; line-height:1.7; }
+    .inline-alert { border-radius:14px; padding:10px 12px; font-size:12px; font-weight:900; margin-top:10px; }
+    .inline-alert.warn { background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; }
+    .inline-alert.info { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
+    .timeline-wrap { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px; }
+    .timeline-step { background:#f8fafc; border:1px solid #e2e8f0; color:#475569; border-radius:999px; padding:5px 9px; font-size:10px; font-weight:900; }
+    .timeline-step.active { background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
+    .focus-panel { border-right:6px solid #b32025; background:linear-gradient(135deg,#fff 0%, #fff8f8 100%); }
+    .followup-item { border-right:6px solid #f59e0b; }
+    .followup-item.critical { border-right-color:#ef4444; background:#fff8f8; }
+    .doc-box { margin-top:12px; border:1.5px dashed #cbd5e1; border-radius:16px; padding:12px; background:#f8fafc; }
+    .doc-submit { width:100%; border:0; border-radius:12px; padding:11px; background:#2563eb; color:#fff; font-size:13px; font-weight:900; }
+    .doc-link { display:inline-flex; align-items:center; gap:6px; text-decoration:none; border-radius:12px; padding:9px 12px; background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; font-size:12px; font-weight:900; }
+    .mini-form-grid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+    .mini-field label { display:block; margin-bottom:6px; font-size:11px; font-weight:800; color:#64748b; }
+    .mini-field input, .mini-field select, .mini-field textarea {
+        width:100%; border:1px solid #dbe2ea; border-radius:12px; background:#f8fafc; padding:10px 11px; font-size:12px; font-weight:700; color:#0f172a;
+    }
+    .mini-field textarea { min-height:92px; resize:vertical; }
+
+    .visit-month-card {
+        background: #fff; border-radius: 20px; padding: 16px; margin: 0 20px 14px;
+        border: 2px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s;
+    }
+    .visit-month-card.overdue-visit {
+        border-color: #ef4444; background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+        box-shadow: 0 4px 14px rgba(239,68,68,0.15);
+    }
+    .overdue-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        background: #dc2626; color: #fff; font-size: 11px; font-weight: 900;
+        border-radius: 999px; padding: 3px 10px; margin-bottom: 6px;
+    }
+    .visit-status-btn {
+        width: 100%; border-radius: 14px; padding: 10px; font-size: 13px;
+        font-weight: 900; border: none; cursor: pointer; display: flex;
+        justify-content: center; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .visit-status-btn.completed { background: #dcfce7; color: #166534; border: 1.5px solid #4ade80; }
+    .visit-status-btn.upcoming  { background: #fef9c3; color: #ca8a04; border: 1.5px solid #fde047; }
+    .visit-doc-btn {
+        width: 100%; border-radius: 14px; padding: 8px; font-size: 12px;
+        font-weight: 900; border: 1.5px solid #93c5fd; background: #eff6ff;
+        color: #1d4ed8; cursor: pointer; margin-top: 8px;
+    }
+    .visit-doc-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .visit-doc-link {
+        flex:1; display:inline-flex; align-items:center; justify-content:center;
+        text-decoration:none; border-radius:14px; padding:8px 10px;
+        font-size:12px; font-weight:900; border:1.5px solid #a7f3d0;
+        background:#ecfdf5; color:#047857;
+    }
+    .visit-doc-upload-box {
+        margin-top:8px; border:1.5px dashed #cbd5e1; border-radius:14px;
+        padding:10px; background:#f8fafc; display:none;
+    }
+    .visit-doc-submit { width:100%; border:0; border-radius:10px; padding:9px; background:#2563eb; color:#fff; font-size:12px; font-weight:900; }
+
+    .contracts-modal-overlay {
+        position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(15,23,42,0.55); backdrop-filter:blur(4px);
+        z-index:3000; display:none; justify-content:center; align-items:flex-end;
+    }
+    .contracts-modal-sheet {
+        background:#fff; border-radius:24px 24px 0 0; width:100%; max-width:480px;
+        padding:20px; max-height:80vh; overflow-y:auto; animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .contract-item {
+        display:flex; justify-content:space-between; align-items:center;
+        padding:12px 0; border-bottom:1px solid #f1f5f9;
+    }
+
+    @media (max-width: 768px) {
+        .header-premium { padding: 25px 15px 50px; }
+        .stats-container { padding: 0 10px; margin-top: -35px; }
+        .stat-card { padding: 12px 3px; }
+        .stat-num { font-size: 1.4rem; }
+        .stat-label { font-size: 0.65rem; }
+        .premium-card { padding: 15px; margin: 0 10px 12px; border-radius: 16px; }
+        .btn-action-main { padding: 10px; font-size: 13px; }
+        .btn-circle { width: 40px; height: 40px; }
+        .smart-tabs { margin: 15px 10px; }
+        .mini-form-grid, .task-mini-grid { grid-template-columns:1fr; }
+    }
+
+    @media (max-width: 480px) {
+        .app-wrapper { max-width: 100%; padding-bottom: 70px; }
+        .header-premium { padding: 20px 12px 45px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; }
+        .header-premium h3 { font-size: 1rem !important; }
+        .header-premium p { font-size: 0.65rem !important; }
+        .stats-container { padding: 0 8px; margin-top: -30px; gap: 10px; }
+        .stat-card { padding: 10px 2px; border-radius: 15px; }
+        .stat-num { font-size: 1.2rem; }
+        .stat-label { font-size: 0.6rem; }
+        .premium-card { padding: 12px; margin: 0 8px 10px; border-radius: 12px; }
+        .btn-action-main { padding: 8px; font-size: 12px; }
+        .btn-circle { width: 35px; height: 35px; font-size: 0.8rem; }
+        .smart-tabs { margin: 12px 8px; padding: 4px; border-radius: 20px; }
+    }
+</style>
+
+@php
+    $activeTab = $activeTab ?? 'tasks';
+    $trackingEnabled = $trackingEnabled ?? false;
+    $statusTextMap = [
+        'progress' => 'قيد التنفيذ',
+        'pending' => 'متأخر / متوقف',
+        'done' => 'مكتملة',
+        'canceled' => 'ملغاة',
+    ];
+@endphp
+
+<div class="app-wrapper" dir="rtl">
+    @if($trackingEnabled)
+        <div id="trackingWarningBar" class="inline-alert warn" style="margin: 12px 20px 0; display:none;"></div>
+    @endif
+
+    <header class="header-premium">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-white text-danger fw-bold rounded-pill px-3 py-2"><i class="fas fa-shield-alt me-1"></i> صيانة معتمدة</span>
+            <form action="{{ route('logout') }}" method="POST" class="m-0">
+                @csrf <button type="submit" class="btn text-white p-0"><i class="fas fa-power-off fa-lg"></i></button>
+            </form>
+        </div>
+        <div class="d-flex align-items-center gap-3 mt-3">
+            <div class="bg-white rounded-circle d-flex justify-content-center align-items-center shadow" style="width: 55px; height: 55px; color: #b32025;">
+                <i class="fas fa-user-tie fa-2x"></i>
+            </div>
+            <div>
+                <h3 class="fw-900 mb-0" style="font-size: 1.4rem;">م. {{ Auth::user()->name }}</h3>
+                <p class="mb-0 fw-bold opacity-75 small"><i class="fas fa-phone-alt me-1"></i> {{ Auth::user()->phone ?? '05XXXXXXXX' }}</p>
+            </div>
+        </div>
+        @if($todayFocusTask)
+            <div class="premium-card focus-panel mt-4 mb-0" style="margin: 18px 0 0; padding:16px;">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fw-900 text-dark" style="font-size:15px;">أولوية اليوم: {{ $todayFocusTask->site->site_name ?? 'مهمة عامة' }}</div>
+                        <div class="small fw-bold text-muted">{{ $todayFocusTask->customer->name ?? 'غير مرتبط بعميل' }}</div>
+                    </div>
+                    <span class="priority-pill" style="background: {{ $todayFocusTask->priority_color }}15; color: {{ $todayFocusTask->priority_color }};">{{ $todayFocusTask->priority_label }}</span>
+                </div>
+                <div class="small fw-bold text-secondary" style="line-height:1.9;">{{ $todayFocusTask->description }}</div>
+            </div>
+        @endif
+    </header>
+
+    <div class="stats-container">
+        <div class="stat-card" id="filter-all" onclick="filterTasks('sites', this)">
+            <div class="stat-num text-dark">{{ $stats['total'] }}</div>
+            <div class="stat-label">المواقع</div>
+        </div>
+        <div class="stat-card" id="filter-done" onclick="filterTasks('done', this)">
+            <div class="stat-num text-success">{{ $stats['done'] }}</div>
+            <div class="stat-label">مكتمل</div>
+        </div>
+        <div class="stat-card" id="filter-pending" onclick="filterTasks('pending', this)">
+            <div class="stat-num text-danger">{{ $stats['overdue'] }}</div>
+            <div class="stat-label">متأخر</div>
+        </div>
+        <div class="stat-card active-filter" id="filter-progress" onclick="filterTasks('progress', this)">
+            <div class="stat-num text-warning">{{ $stats['upcoming'] }}</div>
+            <div class="stat-label">قادم</div>
+        </div>
+    </div>
+
+    <div class="d-flex bg-white rounded-pill shadow-sm p-1 mx-3 my-4" style="border: 1px solid #f1f5f9;">
+        <button id="btn-tasks" class="btn flex-fill rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-1 {{ $activeTab == 'tasks' ? 'btn-dark text-white' : 'text-muted' }}" onclick="switchTab('tasks')">
+            <i class="fas fa-clipboard-list" style="font-size:12px;"></i>
+            <span style="font-size:11px;">مهامي</span>
+        </button>
+
+        <button id="btn-area" class="btn flex-fill rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-1 {{ $activeTab == 'area' ? 'btn-dark text-white' : 'text-muted' }}" onclick="switchTab('area')">
+            <i class="fas fa-map-marked-alt" style="font-size:12px;"></i>
+            <span style="font-size:11px;">منطقتي</span>
+        </button>
+
+        <button id="btn-sites" class="btn flex-fill rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-1 {{ $activeTab == 'sites' ? 'btn-dark text-white' : 'text-muted' }}" onclick="switchTab('sites')">
+            <i class="fas fa-map-marker-alt" style="font-size:12px;"></i>
+            <span style="font-size:11px;">الدليل</span>
+        </button>
+
+        <button id="btn-visits" class="btn flex-fill rounded-pill py-2 fw-bold d-flex align-items-center justify-content-center gap-1 {{ $activeTab == 'visits' ? 'btn-dark text-white' : 'text-muted' }}" onclick="switchTab('visits')">
+            <i class="fas fa-calendar-check" style="font-size:12px;"></i>
+            <span style="font-size:11px;">الزيارات</span>
+        </button>
+    </div>
+
+    <div id="tab-content">
+        <div id="tasks-content" class="view-section {{ $activeTab == 'tasks' ? 'active' : '' }}">
+            @if($todayFocusTask)
+                <div class="premium-card" style="border-right:6px solid #b32025;">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="fw-900 text-dark mb-1"><i class="fas fa-bolt text-danger me-1"></i> مهمة الأولوية اليوم</h5>
+                            <p class="small fw-bold text-muted mb-0">{{ $todayFocusTask->site->site_name ?? 'مهمة عامة' }} — {{ $todayFocusTask->customer->name ?? 'غير مرتبط بعميل' }}</p>
+                        </div>
+                        <span class="priority-pill" style="background: {{ $todayFocusTask->priority_color }}15; color: {{ $todayFocusTask->priority_color }};">{{ $todayFocusTask->priority_label }}</span>
+                    </div>
+                    <div class="task-meta-row">
+                        <span class="status-badge bg-soft-primary">{{ $todayFocusTask->execution_stage_label }}</span>
+                        <span class="status-badge {{ $todayFocusTask->documentation_completed ? 'bg-soft-success' : 'bg-soft-warning' }}">{{ $todayFocusTask->documentation_completed ? 'توثيق مكتمل' : 'توثيق مطلوب' }}</span>
+                        <span class="status-badge bg-soft-slate">مدة التنفيذ: {{ $todayFocusTask->duration_text }}</span>
+                    </div>
+                    <div class="small fw-bold text-secondary" style="line-height:1.9;">{{ $todayFocusTask->description }}</div>
+                </div>
+            @endif
+
+            @if($followUpTasks->count() > 0)
+                <div class="premium-card followup-item {{ $followUpTasks->first()->is_overdue || $followUpTasks->first()->status === 'pending' ? 'critical' : '' }}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-900 text-dark mb-0"><i class="fas fa-triangle-exclamation text-warning me-1"></i> تحتاج متابعة</h6>
+                        <span class="status-badge bg-soft-warning">{{ $stats['follow_up'] }} عنصر</span>
+                    </div>
+                    @foreach($followUpTasks->take(3) as $item)
+                        <div class="small fw-bold text-secondary mb-2">• {{ $item->site->site_name ?? 'مهمة عامة' }} — {{ $item->customer->name ?? 'غير مرتبط بعميل' }}</div>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="px-4 mb-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-900 text-dark mb-0" id="task-view-title">مهام قيد التنفيذ ({{ $stats['upcoming'] }})</h6>
+            </div>
+
+            <div id="tasks-container">
+                @forelse($tasks as $task)
+                    @php $taskAttachment = $task->attachments->sortByDesc('id')->first(); @endphp
+                    <div class="premium-card task-item" id="task-{{ $task->id }}" data-status="{{ $task->status }}" style="{{ $task->status != 'progress' ? 'display:none;' : '' }} {{ $task->is_overdue ? 'border:2px solid #fecaca;background:#fffafa;' : '' }}">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="status-badge {{ $task->status == 'done' ? 'bg-soft-success' : ($task->status == 'progress' ? 'bg-soft-warning' : 'bg-soft-danger') }}">
+                                @if($task->status == 'done') <i class="fas fa-check-circle me-1"></i> مكتملة
+                                @elseif($task->status == 'progress') <i class="fas fa-person-digging me-1"></i> قيد التنفيذ
+                                @else <i class="fas fa-pause-circle me-1"></i> متوقف / متأخر @endif
+                            </span>
+                            <span class="fw-800 text-muted" style="font-size: 0.8rem;"><i class="far fa-calendar-alt me-1"></i> {{ $task->created_at->format('Y-m-d') }}</span>
+                        </div>
+
+                        <h5 class="fw-900 text-dark mb-1">
+                            <i class="fas fa-tools text-danger me-1"></i>
+                            {{ optional($task->site)->site_name ?? 'موقع غير محدد' }}
+                        </h5>
+                        <p class="fw-bold text-secondary mb-2 small">
+                            <i class="fas fa-building me-1 text-muted"></i> العميل:
+                            {{ optional(optional($task->site)->customer)->name ?? ($task->customer->name ?? 'عميل غير مسجل') }}
+                        </p>
+
+                        <div class="task-meta-row">
+                            <span class="priority-pill" style="background: {{ $task->priority_color }}15; color: {{ $task->priority_color }};">{{ $task->priority_label }}</span>
+                            <span class="status-badge bg-soft-primary">{{ $task->execution_stage_label }}</span>
+                            <span class="status-badge {{ $task->documentation_completed ? 'bg-soft-success' : 'bg-soft-warning' }}">{{ $task->documentation_completed ? 'توثيق مكتمل' : 'توثيق مطلوب' }}</span>
+                            @if($task->is_overdue)
+                                <span class="status-badge bg-soft-danger">متأخرة</span>
+                            @endif
+                        </div>
+
+                        <div class="timeline-wrap">
+                            @foreach($executionStageOptions as $stageValue => $stageLabel)
+                                <span class="timeline-step {{ $task->execution_stage === $stageValue ? 'active' : '' }}">{{ $stageLabel }}</span>
+                            @endforeach
+                        </div>
+
+                        <div class="task-mini-grid">
+                            <div class="task-mini-box"><div class="k">المدة</div><div class="v">{{ $task->duration_text }}</div></div>
+                            <div class="task-mini-box"><div class="k">آخر تحديث</div><div class="v">{{ optional($task->last_progress_at ?? $task->updated_at)->diffForHumans() }}</div></div>
+                            <div class="task-mini-box"><div class="k">وقت الوصول</div><div class="v">{{ optional($task->arrived_at)->format('Y-m-d h:i A') ?: 'غير مسجل' }}</div></div>
+                            <div class="task-mini-box"><div class="k">حالة التقرير</div><div class="v">{{ filled($task->engineer_report) ? 'موجود' : 'ناقص' }}</div></div>
+                        </div>
+
+                        @if($task->blocked_reason_label)
+                            <div class="inline-alert warn">سبب التعثر: {{ $task->blocked_reason_label }}@if($task->blocked_reason_note) — {{ $task->blocked_reason_note }}@endif</div>
+                        @endif
+
+                        <form action="{{ route('engineer.tasks.update', $task->id) }}" method="POST" class="mt-3">
+                            @csrf @method('PUT')
+                            <div class="mini-form-grid">
+                                <div class="mini-field">
+                                    <label>الحالة</label>
+                                    <select name="status" required>
+                                        <option value="progress" {{ $task->status == 'progress' ? 'selected' : '' }}>جاري العمل</option>
+                                        <option value="done" {{ $task->status == 'done' ? 'selected' : '' }}>تم الإنجاز</option>
+                                        <option value="pending" {{ $task->status == 'pending' ? 'selected' : '' }}>متأخرة / متوقفة</option>
+                                    </select>
+                                </div>
+                                <div class="mini-field">
+                                    <label>مرحلة التنفيذ</label>
+                                    <select name="execution_stage" required>
+                                        @foreach($executionStageOptions as $stageValue => $stageLabel)
+                                            <option value="{{ $stageValue }}" {{ $task->execution_stage === $stageValue ? 'selected' : '' }}>{{ $stageLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="mini-field">
+                                    <label>سبب التعثر</label>
+                                    <select name="blocked_reason_code">
+                                        <option value="">بدون سبب</option>
+                                        @foreach($blockedReasonOptions as $reasonValue => $reasonLabel)
+                                            <option value="{{ $reasonValue }}" {{ $task->blocked_reason_code === $reasonValue ? 'selected' : '' }}>{{ $reasonLabel }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="mini-field">
+                                    <label>ملاحظة تشغيلية</label>
+                                    <input type="text" name="blocked_reason_note" value="{{ $task->blocked_reason_note }}" placeholder="تفصيل إضافي">
+                                </div>
+                                <div class="mini-field" style="grid-column:1/-1;">
+                                    <label>التقرير الفني</label>
+                                    <textarea name="report" required>{{ $task->engineer_report }}</textarea>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 mt-3">
+                                @if(optional(optional($task->site)->customer)->phone)
+                                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', optional(optional($task->site)->customer)->phone) }}" class="btn-circle bg-soft-success text-success border-0"><i class="fas fa-phone-alt"></i></a>
+                                @endif
+                                @if($task->site && !empty($task->site->latitude) && !empty($task->site->longitude))
+                                    <a href="https://www.google.com/maps?q={{ $task->site->latitude }},{{ $task->site->longitude }}" target="_blank" class="btn-circle"><i class="fas fa-directions"></i></a>
+                                @endif
+                                <button class="btn-action-main flex-grow-1" type="submit">حفظ التحديث <i class="fas fa-angle-left ms-1 opacity-50"></i></button>
+                            </div>
+                        </form>
+
+                        <div class="doc-box">
+                            @if($task->requires_documentation)
+                                @if($taskAttachment)
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                        <div class="small fw-900 text-success">تم رفع التوثيق المطلوب</div>
+                                        <a href="{{ route('engineer.tasks.document.view', $taskAttachment->id) }}" target="_blank" class="doc-link"><i class="fas fa-eye"></i> عرض التوثيق</a>
+                                    </div>
+                                @else
+                                    <div class="inline-alert info">هذه المهمة تتطلب توثيقًا قبل الإغلاق النهائي.</div>
+                                @endif
+                                <form action="{{ route('engineer.tasks.document', $task->id) }}" method="POST" enctype="multipart/form-data">
+                                    @csrf
+                                    <input type="file" name="file" accept="application/pdf,image/*" required class="form-control form-control-sm mb-2">
+                                    <input type="text" name="notes" class="form-control form-control-sm mb-2" placeholder="ملاحظة على التوثيق">
+                                    <button type="submit" class="doc-submit">رفع / استبدال التوثيق</button>
+                                </form>
+                            @else
+                                <div class="small fw-900 text-muted">لا يلزم توثيق لهذه المهمة.</div>
+                            @endif
+                        </div>
+                    </div>
+                @empty
+                @endforelse
+            </div>
+
+            <div id="empty-tasks-msg" class="text-center py-5" style="display: {{ $stats['upcoming'] == 0 ? 'block' : 'none' }};">
+                <div class="bg-white rounded-circle d-inline-flex justify-content-center align-items-center shadow-sm mb-3" style="width: 80px; height: 80px; color: #cbd5e1;">
+                    <i class="fas fa-clipboard-check fa-2x"></i>
+                </div>
+                <h5 class="fw-900 text-dark">لا توجد مهام في هذا التصنيف</h5>
+                <p class="text-muted fw-bold small">اختر من دليل المواقع للبدء</p>
+            </div>
+        </div>
+
+        <div id="area-content" class="view-section {{ $activeTab == 'area' ? 'active' : '' }}">
+            <div class="premium-card mx-3" style="border-right: 6px solid #b32025;">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h5 class="fw-900 mb-0 text-dark"><i class="fas fa-city text-danger me-1"></i> مناطق عملي</h5>
+                    <span class="status-badge bg-soft-danger">{{ ($engineerAreas ?? collect())->count() }} منطقة</span>
+                </div>
+                <p class="small text-muted fw-bold mb-3">ملخص واضح لمناطق العمل والمواقع المسندة لك.</p>
+
+                <div class="row text-center g-2 mb-3">
+                    <div class="col-6">
+                        <div class="bg-light rounded-3 py-2">
+                            <div class="fw-900 text-dark" style="font-size: 1.1rem;">{{ $stats['total'] }}</div>
+                            <div class="small text-muted fw-bold">إجمالي المواقع</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-light rounded-3 py-2">
+                            <div class="fw-900 text-dark" style="font-size: 1.1rem;">{{ $stats['follow_up'] }}</div>
+                            <div class="small text-muted fw-bold">عناصر متابعة</div>
+                        </div>
+                    </div>
+                </div>
+
+                @if(($engineerAreas ?? collect())->count() > 0)
+                    @foreach($engineerAreas as $area)
+                        @php
+                            $areaSites = ($sitesByArea ?? collect())->get($area->id, collect());
+                            $previewSites = $areaSites->take(4);
+                            $remainingSites = max($areaSites->count() - $previewSites->count(), 0);
+                        @endphp
+
+                        <div class="border rounded-4 p-3 mb-3" style="border-color:#e2e8f0 !important; background:#fcfdff;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-900 text-dark mb-0">{{ $area->name }}</h6>
+                                <span class="status-badge bg-soft-warning">{{ $areaSites->count() }} موقع</span>
+                            </div>
+
+                            @forelse($previewSites as $site)
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom" style="border-color:#f1f5f9 !important;">
+                                    <div>
+                                        <div class="fw-800 text-dark" style="font-size:13px;">{{ $site->site_name }}</div>
+                                        <div class="small text-muted fw-bold">{{ optional($site->customer)->name ?? 'غير محدد' }}</div>
+                                    </div>
+                                    <span class="badge bg-light text-secondary border">مسند</span>
+                                </div>
+                            @empty
+                                <div class="small fw-bold text-muted py-2">لا توجد مواقع حالياً في هذه المنطقة.</div>
+                            @endforelse
+
+                            @if($remainingSites > 0)
+                                <div class="small fw-800 text-primary mt-2">+ {{ $remainingSites }} موقع إضافي</div>
+                            @endif
+                        </div>
+                    @endforeach
+                @else
+                    <div class="text-center py-4">
+                        <i class="fas fa-map-marked-alt text-muted fa-2x mb-2"></i>
+                        <div class="fw-900 text-dark">لا توجد مناطق عمل مخصصة لك حالياً</div>
+                        <div class="small text-muted fw-bold">تواصل مع الإدارة لتخصيص منطقة/مناطق العمل.</div>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div id="sites-content" class="view-section {{ $activeTab == 'sites' ? 'active' : '' }}">
+            <div class="px-4 mb-3"><h6 class="fw-900 text-dark mb-0">المواقع المتاحة في منطقتك</h6></div>
+
+            @forelse($sites as $site)
+                @php
+                    $isCompleted = in_array($site->id, $doneSiteIds);
+                    $isPending = in_array($site->id, $pendingSiteIds);
+                @endphp
+
+                @if($isCompleted)
+                    <div class="premium-card d-flex align-items-center justify-content-between py-3 mx-3" style="border-right: 6px solid #10b981;">
+                        <div>
+                            <h6 class="fw-900 text-success mb-1" style="font-size: 1.05rem;">{{ $site->site_name }} <i class="fas fa-check-circle ms-1"></i></h6>
+                            <span class="small fw-800 text-muted">العميل: {{ optional($site->customer)->name }}</span>
+                        </div>
+                        <span class="badge bg-soft-success">تمت زيارته</span>
+                    </div>
+                @elseif($isPending)
+                    <div class="premium-card d-flex align-items-center justify-content-between py-3 mx-3" style="border-right: 6px solid #eab308; background-color: #fefce8;">
+                        <div>
+                            <h6 class="fw-900 mb-1" style="color: #ca8a04; font-size: 1.05rem;">{{ $site->site_name }} <i class="fas fa-pause-circle ms-1"></i></h6>
+                            <span class="small fw-800 text-muted">العميل: {{ optional($site->customer)->name }}</span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-warning text-dark">متأخر</span>
+                            <form action="{{ route('engineer.tasks.start_manual', $site->id) }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="btn-circle border-0 text-dark shadow-sm" style="width: 40px; height: 40px; background: #fde047;" title="استئناف العمل">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <div class="premium-card d-flex align-items-center justify-content-between py-3 mx-3" style="border-right: 6px solid #b32025;">
+                        <div>
+                            <h6 class="fw-900 text-dark mb-1" style="font-size: 1.05rem;">{{ $site->site_name }}</h6>
+                            <span class="small fw-800 text-muted">العميل: {{ optional($site->customer)->name }}</span>
+                        </div>
+                        <div class="d-flex gap-2 align-items-center">
+                            @if(!empty($site->latitude) && !empty($site->longitude))
+                                <a href="https://www.google.com/maps?q={{ $site->latitude }},{{ $site->longitude }}" target="_blank" class="btn-circle border-0 bg-light" style="width: 40px; height: 40px;"><i class="fas fa-map-marker-alt"></i></a>
+                            @endif
+                            <form action="{{ route('engineer.tasks.start_manual', $site->id) }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="btn-circle border-0 text-white shadow-sm" style="width: 40px; height: 40px; background: #1e293b;">
+                                    <i class="fas fa-arrow-left"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
+            @empty
+                <p class="text-center small fw-bold text-muted mt-5">لا توجد مواقع مسجلة.</p>
+            @endforelse
+        </div>
+    </div>
+</div>
+
+<div id="visits-content" class="view-section {{ $activeTab == 'visits' ? 'active' : '' }}">
+    <div class="px-3 mb-3">
+        <div class="d-flex gap-2 flex-wrap">
+            <button onclick="openContractsModal('active')" class="btn btn-sm fw-900 rounded-pill px-3" style="background:#ecfdf5;color:#047857;border:1.5px solid #a7f3d0;">
+                <i class="fas fa-circle-check me-1"></i> سارية ({{ $contractsActive->count() }})
+            </button>
+            <button onclick="openContractsModal('expiring')" class="btn btn-sm fw-900 rounded-pill px-3" style="background:#fff7ed;color:#c2410c;border:1.5px solid #fed7aa;">
+                <i class="fas fa-clock me-1"></i> تنتهي قريباً ({{ $contractsExpiringSoon->count() }})
+            </button>
+            <button onclick="openContractsModal('expired')" class="btn btn-sm fw-900 rounded-pill px-3" style="background:#fef2f2;color:#b91c1c;border:1.5px solid #fecaca;">
+                <i class="fas fa-ban me-1"></i> منتهية ({{ $contractsExpired->count() }})
+            </button>
+            @if($contractsUpcoming->count() > 0)
+            <button onclick="openContractsModal('upcoming')" class="btn btn-sm fw-900 rounded-pill px-3" style="background:#eff6ff;color:#1d4ed8;border:1.5px solid #bfdbfe;">
+                <i class="fas fa-calendar-plus me-1"></i> قادمة ({{ $contractsUpcoming->count() }})
+            </button>
+            @endif
+        </div>
+    </div>
+
+    <div class="px-3 mb-3 d-flex justify-content-between align-items-center">
+        <h6 class="fw-900 text-dark mb-0">
+            <i class="fas fa-calendar-alt text-danger me-1"></i>
+            زيارات {{ \Carbon\Carbon::now()->locale('ar')->isoFormat('MMMM YYYY') }}
+            <span class="badge bg-danger ms-1">{{ $currentMonthVisits->count() }}</span>
+        </h6>
+    </div>
+
+    @forelse($currentMonthVisits as $item)
+        @php
+            $visit = $item->visit;
+            $visitDate = \Carbon\Carbon::parse($visit->scheduled_date);
+            $isOverdue = $visitDate->lt(\Carbon\Carbon::today()) && !$visit->is_completed;
+            $latestAtt = $visit->attachments->sortByDesc('id')->first();
+        @endphp
+        <div id="eng-visit-card-{{ $visit->id }}" class="visit-month-card {{ $isOverdue ? 'overdue-visit' : '' }}">
+            @if($isOverdue)
+                <div id="eng-overdue-note-{{ $visit->id }}" class="overdue-pill">
+                    <i class="fas fa-exclamation-circle" style="font-size:10px;"></i> تاريخ مضى
+                </div>
+            @endif
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <div class="fw-900" style="font-size:14px; color: {{ $isOverdue ? '#dc2626' : '#1e293b' }};">{{ $item->site_name }}</div>
+                    <div class="small fw-bold text-muted">{{ optional($item->customer)->name ?? 'غير محدد' }}</div>
+                </div>
+                <div id="eng-visit-date-{{ $visit->id }}" class="fw-900 text-end" style="font-size:13px; color: {{ $isOverdue ? '#dc2626' : '#64748b' }};" dir="ltr">{{ $visitDate->format('Y-m-d') }}</div>
+            </div>
+
+            <form class="eng-visit-toggle-form" data-visit-id="{{ $visit->id }}" action="{{ route('visits.toggle', $visit->id) }}" method="POST">
+                @csrf
+                @if($visit->is_completed)
+                    <button id="eng-status-btn-{{ $visit->id }}" type="submit" class="visit-status-btn completed"><i class="fas fa-check-circle"></i> مكتملة</button>
+                @else
+                    <button id="eng-status-btn-{{ $visit->id }}" type="submit" class="visit-status-btn upcoming"><i class="fas fa-calendar-alt"></i> تغيير الحالة</button>
+                @endif
+            </form>
+
+            <div id="eng-doc-section-{{ $visit->id }}" style="{{ $visit->is_completed ? '' : 'display:none;' }}">
+                @if($latestAtt)
+                    <div id="eng-doc-actions-{{ $visit->id }}" class="visit-doc-actions">
+                        <a id="eng-doc-view-{{ $visit->id }}" href="{{ route('visits.document.view', $latestAtt->id) }}" target="_blank" class="visit-doc-link"><i class="fas fa-eye me-1"></i> عرض المرفق</a>
+                        <button type="button" class="visit-doc-btn" style="margin-top:0;" onclick="engToggleDocUpload({{ $visit->id }})"><i class="fas fa-sync me-1"></i> استبدال</button>
+                    </div>
+                @else
+                    <button id="eng-doc-primary-btn-{{ $visit->id }}" type="button" class="visit-doc-btn" onclick="engToggleDocUpload({{ $visit->id }})"><i class="fas fa-paperclip me-1"></i> توثيق الزيارة</button>
+                @endif
+
+                <div id="eng-doc-upload-{{ $visit->id }}" class="visit-doc-upload-box">
+                    <form class="eng-doc-upload-form" data-visit-id="{{ $visit->id }}" action="{{ route('visits.document', $visit->id) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" name="file" accept="application/pdf,image/*" required class="form-control form-control-sm mb-2">
+                        <input type="text" name="notes" class="form-control form-control-sm mb-2" placeholder="ملاحظة (اختياري)">
+                        <button type="submit" class="visit-doc-submit">رفع التوثيق</button>
+                    </form>
+                    <small class="text-muted fw-bold">PDF أو صورة | أقصى حجم: 5MB</small>
+                </div>
+            </div>
+        </div>
+    @empty
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+            <div class="fw-900 text-dark">لا توجد زيارات مجدولة هذا الشهر</div>
+            <div class="small text-muted fw-bold">في منطقة عملك</div>
+        </div>
+    @endforelse
+</div>
+
+<div id="contractsModalOverlay" class="contracts-modal-overlay" onclick="closeContractsModal(event)">
+    <div class="contracts-modal-sheet">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-3">
+            <h6 id="contracts-modal-title" class="fw-900 mb-0 text-dark"></h6>
+            <button onclick="closeContractsModal()" class="btn btn-sm bg-light fw-bold">✕</button>
+        </div>
+        <div id="contracts-modal-body"></div>
+    </div>
+</div>
+
+@php
+$contractGroups = [
+    'active'   => ['label'=>'العقود السارية','items'=>$contractsActive],
+    'expiring' => ['label'=>'تنتهي خلال 30 يوم','items'=>$contractsExpiringSoon],
+    'expired'  => ['label'=>'العقود المنتهية','items'=>$contractsExpired],
+    'upcoming' => ['label'=>'العقود القادمة','items'=>$contractsUpcoming],
+];
+$contractJson = [];
+foreach ($contractGroups as $key => $group) {
+    $contractJson[$key] = [
+        'label' => $group['label'],
+        'items' => $group['items']->map(fn($s) => [
+            'site'     => $s->site_name,
+            'customer' => optional($s->customer)->name ?? 'غير محدد',
+            'start'    => $s->contract_start,
+            'end'      => $s->contract_end,
+        ])->values()->toArray(),
+    ];
+}
+@endphp
+<script>
+    const contractData = @json($contractJson);
+</script>
+
+@if($trackingEnabled)
+<div id="trackingRequiredModal" style="position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:5000;display:none;align-items:center;justify-content:center;padding:20px;">
+    <div style="max-width:430px;width:100%;background:#fff;border-radius:18px;padding:18px;border:1px solid #e2e8f0;box-shadow:0 18px 34px rgba(2,6,23,.28);">
+        <h5 class="fw-900 text-dark mb-2" style="font-size:16px;">تشغيل الموقع إلزامي</h5>
+        <p class="small fw-bold text-muted mb-3" style="line-height:1.9;">يجب تفعيل خدمة الموقع للسماح للإدارة بمتابعة موقعك الحالي أثناء العمل. يرجى السماح بالموقع ثم المتابعة.</p>
+        <div id="trackingModalMsg" class="inline-alert warn" style="display:block; margin:0 0 10px;">اضغط زر "تفعيل الموقع الآن".</div>
+        <button type="button" id="btnEnableTrackingNow" class="btn-action-main" style="background:#b32025;">تفعيل الموقع الآن</button>
+    </div>
+</div>
+@endif
+
+<script src="{{ asset('libs/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('libs/sweetalert2/sweetalert2.all.min.js') }}"></script>
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+        const targetContent = document.getElementById(tabId + '-content');
+        if (targetContent) targetContent.classList.add('active');
+
+        const tabs = ['tasks', 'area', 'sites', 'visits'];
+        tabs.forEach(t => {
+            const btn = document.getElementById('btn-' + t);
+            if (!btn) return;
+            if (t === tabId) {
+                btn.classList.add('btn-dark', 'text-white');
+                btn.classList.remove('text-muted');
+            } else {
+                btn.classList.remove('btn-dark', 'text-white');
+                btn.classList.add('text-muted');
+            }
+        });
+
+        if (tabId === 'sites') {
+            document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active-filter'));
+            const fa = document.getElementById('filter-all');
+            if (fa) fa.classList.add('active-filter');
+        }
+    }
+
+    function filterTasks(status, card) {
+        document.querySelectorAll('.stat-card').forEach(c => c.classList.remove('active-filter'));
+        if (card) card.classList.add('active-filter');
+
+        if (status === 'sites') {
+            switchTab('sites');
+            return;
+        }
+
+        switchTab('tasks');
+        const tasks = document.querySelectorAll('.task-item');
+        const title = document.getElementById('task-view-title');
+        let visibleCount = 0;
+
+        tasks.forEach(task => {
+            if (task.getAttribute('data-status') === status) {
+                task.style.display = 'block';
+                visibleCount++;
+            } else {
+                task.style.display = 'none';
+            }
+        });
+
+        if (title) {
+            if (status === 'done') title.innerText = 'المهام المكتملة (' + visibleCount + ')';
+            else if (status === 'progress') title.innerText = 'مهام قيد التنفيذ (' + visibleCount + ')';
+            else if (status === 'pending') title.innerText = 'مهام متأخرة / متوقفة (' + visibleCount + ')';
+        }
+
+        const emptyMsg = document.getElementById('empty-tasks-msg');
+        if (emptyMsg) emptyMsg.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function showEngToast(message, type = 'success') {
+        let wrap = document.getElementById('app-toast-wrap');
+        if (!wrap) {
+            wrap = document.createElement('div');
+            wrap.id = 'app-toast-wrap';
+            wrap.style.cssText = 'position:fixed;top:20px;right:20px;z-index:4000;display:flex;flex-direction:column;gap:8px;max-width:300px;';
+            document.body.appendChild(wrap);
+        }
+        const toast = document.createElement('div');
+        const bg = type === 'success' ? '#16a34a' : '#dc2626';
+        toast.style.cssText = `background:${bg};color:#fff;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.2);`;
+        toast.textContent = message;
+        wrap.appendChild(toast);
+        setTimeout(() => { toast.style.transition = 'opacity .2s'; toast.style.opacity = '0'; setTimeout(() => toast.remove(), 220); }, 2600);
+    }
+
+    function engToggleDocUpload(visitId) {
+        const box = document.getElementById('eng-doc-upload-' + visitId);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    document.querySelectorAll('.eng-visit-toggle-form').forEach(form => {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const visitId = this.getAttribute('data-visit-id');
+            const btn = document.getElementById('eng-status-btn-' + visitId);
+            if (!btn) return;
+            btn.disabled = true;
+            const orig = btn.innerHTML;
+            btn.innerHTML = '...';
+            try {
+                const res = await fetch(this.action, { method:'POST', headers:{ 'X-Requested-With':'XMLHttpRequest', 'Accept':'application/json' }, body: new FormData(this) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.message || 'فشل');
+                const isCompleted = !!data.is_completed;
+                btn.classList.toggle('completed', isCompleted);
+                btn.classList.toggle('upcoming', !isCompleted);
+                btn.innerHTML = isCompleted ? '<i class="fas fa-check-circle"></i> مكتملة' : '<i class="fas fa-calendar-alt"></i> تغيير الحالة';
+                const docSection = document.getElementById('eng-doc-section-' + visitId);
+                if

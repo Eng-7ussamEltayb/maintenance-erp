@@ -1,0 +1,45 @@
+﻿<?php
+require __DIR__ . '/../../vendor/autoload.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$settings = App\Models\Setting::first();
+$engineers = App\Models\User::where('role', 'engineer')->get(['id', 'name', 'email']);
+$tasks = App\Models\Task::latest()->limit(5)->get(['id', 'engineer_id', 'engineer_ids', 'status', 'created_at']);
+
+$result = [
+    'settings' => $settings ? [
+        'mail_enabled' => (bool) $settings->mail_enabled,
+        'mail_mailer' => $settings->mail_mailer,
+        'mail_host' => $settings->mail_host,
+        'mail_port' => $settings->mail_port,
+        'mail_encryption' => $settings->mail_encryption,
+        'mail_username_set' => !empty($settings->mail_username),
+        'mail_password_set' => !empty($settings->mail_password),
+        'mail_from_address' => $settings->mail_from_address,
+        'mail_from_name' => $settings->mail_from_name,
+        'email_assistant_enabled' => (bool) ($settings->email_assistant_enabled ?? false),
+        'email_assistant_mail_host' => $settings->email_assistant_mail_host ?? null,
+    ] : null,
+    'engineers' => $engineers->map(function ($u) {
+        $email = trim((string) $u->email);
+        return [
+            'id' => $u->id,
+            'name' => $u->name,
+            'email' => $email,
+            'email_present' => $email !== '',
+            'email_valid' => filter_var($email, FILTER_VALIDATE_EMAIL) ? true : false,
+        ];
+    })->values()->all(),
+    'recent_tasks' => $tasks->map(function ($t) {
+        return [
+            'id' => $t->id,
+            'engineer_id' => $t->engineer_id,
+            'engineer_ids' => $t->engineer_ids,
+            'status' => $t->status,
+            'created_at' => (string) $t->created_at,
+        ];
+    })->values()->all(),
+];
+
+echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

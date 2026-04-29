@@ -1,0 +1,266 @@
+ملف: ملخص كامل لصفحات مشروع maintenance-erp
+تاريخ التلخيص: 2026-04-24
+
+=====================================
+1) فهم عام للمشروع
+=====================================
+- نوع المشروع: Laravel ERP للصيانة.
+- الأدوار الرئيسية:
+  1) مدير (Admin/Manager): إدارة العملاء، المواقع، العقود، الزيارات، المستخدمين، المهام، المرفقات، مناطق العمل، الإعدادات.
+  2) مهندس (Engineer): متابعة المهام الموكلة، تحديث الحالة، إرسال التقرير، بدء مهمة يدوياً من دليل المواقع.
+- تدفق الدخول:
+  - / -> يوجه إلى /login إذا المستخدم غير مسجل.
+  - /home -> يوجه حسب الدور:
+    - engineer -> /engineer/dashboard
+    - غير ذلك -> /manager/dashboard
+
+=====================================
+2) الصفحات الفعلية حسب المسارات (Route + View + الوظيفة)
+=====================================
+
+[أ] صفحات عامة / مصادقة
+1) URL: /login
+   Route: login (GET), login.post (POST)
+   Controller: AuthController@showLoginForm / AuthController@login
+   View: resources/views/login.blade.php
+   الملخص: صفحة تسجيل الدخول (بريد + كلمة مرور + دخول).
+
+2) URL: / (تحويل فقط)
+   View: لا يوجد (Redirect logic)
+   الملخص: توجيه تلقائي حسب حالة الجلسة ودور المستخدم.
+
+3) URL: /home (تحويل فقط)
+   View: لا يوجد (Redirect logic)
+   الملخص: تحويل بعد الدخول إلى لوحة المدير أو المهندس.
+
+4) URL: /logout
+   Route: logout
+   Controller: AuthController@logout
+   الملخص: إنهاء الجلسة وتسجيل الخروج.
+
+-------------------------------------
+[ب] صفحات المدير
+
+5) URL: /manager/dashboard
+   Route: dashboard
+   Controller: DashboardController@index
+   View: resources/views/manager/dashboard.blade.php
+   الملخص: لوحة مؤشرات الإدارة (عملاء، مواقع، زيارات، عقود، زيارات قادمة + رسوم شهرية).
+
+6) URL: /manager/customers
+   Route: customers.index
+   Controller: CustomerController@index
+   View: resources/views/manager/customers.blade.php
+   الملخص: إدارة العملاء (عرض + بحث + تعديل + حذف/أرشفة).
+
+7) URL: /manager/customers/create
+   Route: customers.create
+   Controller: CustomerController@create
+   View: resources/views/manager/create_customer.blade.php
+   الملخص: إضافة عميل جديد.
+
+8) URL: /manager/customers/{customer}/edit
+   Route: customers.edit
+   Controller: CustomerController@edit
+   View: resources/views/manager/edit_customer.blade.php
+   الملخص: تعديل بيانات العميل.
+
+9) URL: /customers-archive
+   Route: customers.archive
+   Controller: CustomerController@archive
+   View: resources/views/manager/archive_customers.blade.php
+   الملخص: أرشيف العملاء المحذوفين (استرجاع/حذف نهائي).
+
+10) URL: /manager/sites
+    Route: sites.index
+    Controller: SiteController@index
+    View: resources/views/manager/sites.blade.php
+    الملخص: إدارة المواقع المرتبطة بالعملاء.
+
+11) URL: /manager/sites/create
+    Route: sites.create
+    Controller: SiteController@create
+    View: resources/views/manager/create_site.blade.php
+    الملخص: إنشاء موقع جديد + بيانات العقد + الموقع الجغرافي.
+
+12) URL: /manager/sites/{site}/edit
+    Route: sites.edit
+    Controller: SiteController@edit
+    View: resources/views/manager/edit_site.blade.php
+    الملخص: تعديل بيانات الموقع.
+
+13) URL: /contracts
+    Route: contracts.index
+    Controller: ContractController@index
+    View: resources/views/manager/contracts.blade.php
+    الملخص: عرض العقود حسب الحالة (جديد/ساري/قارب الانتهاء/منتهي).
+
+14) URL: /visits
+    Route: visits.index
+    Controller: VisitController@index
+    View: resources/views/manager/visits.blade.php
+    الملخص: إدارة الزيارات الدورية (توليد ذكي للزيارات + تغيير حالة الإنجاز).
+
+15) URL: /manager/tasks
+    Route: tasks.index
+    Controller: TaskController@index
+    View: resources/views/manager/tasks.blade.php
+    الملخص: إدارة المهام وإسنادها للمهندسين (زيارة/طوارئ/إضافية).
+
+16) URL: /manager/users
+    Route: users.index
+    Controller: UserController@index
+    View: resources/views/manager/users.blade.php
+    الملخص: إدارة المستخدمين (إضافة/تعديل/حذف + ربط منطقة عمل).
+
+17) URL: /users/create
+    Route: users.create
+    Controller: UserController@create
+    View: resources/views/manager/users/create.blade.php
+    الملخص: صفحة مستقلة لإنشاء مستخدم.
+
+18) URL: /users/{id}/edit
+    Route: users.edit
+    Controller: UserController@edit
+    View: resources/views/manager/users/edit.blade.php
+    الملخص: تعديل المستخدم.
+
+19) URL: /manager/work-areas
+    Route: work_areas.index
+    Controller: WorkAreaController@index
+    View: resources/views/manager/work_areas.blade.php
+    الملخص: إدارة مناطق العمل وإظهار المواقع التابعة.
+
+20) URL: /manager/work-areas/{id}/assign
+    Route: work_areas.assign
+    Controller: WorkAreaController@assign
+    View: resources/views/manager/assign_sites.blade.php
+    الملخص: إسناد/فك إسناد المواقع لمنطقة معينة.
+
+21) URL: /manager/settings
+    Route: settings.index
+    Controller: SettingController@index
+    View: resources/views/manager/settings.blade.php
+    الملخص: إعداد معادلات النظام (أيام العقد الجديد/الانتهاء/تذكير الزيارة).
+
+22) URL: /manager/attachments
+    Route: attachments.index
+    Controller: AttachmentController@index
+    View: resources/views/manager/attachments.blade.php
+    الملخص: أرشيف المرفقات (عرض/تعديل/حذف + إحصائيات حسب النوع).
+
+23) URL: /manager/attachments/create
+    Route: attachments.create
+    Controller: AttachmentController@create
+    View: resources/views/manager/create_attachment.blade.php
+    الملخص: رفع مرفق جديد وربطه بعميل/موقع/زيارة.
+
+24) URL: /manager/attachments/{attachment}
+    Route: attachments.show
+    Controller: AttachmentController@show
+    View: resources/views/manager/show_attachment.blade.php
+    الملخص: استعراض الملف المرفق داخل النظام.
+
+25) URL: /manager/attachments/{attachment}/edit
+    Route: attachments.edit
+    Controller: AttachmentController@edit
+    View: resources/views/manager/edit_attachment.blade.php
+    الملخص: تعديل ربط المرفق وبياناته.
+
+26) URL: /manager/visit-attachments
+    Route: attachments.visits
+    Controller: AttachmentController@visitAttachments
+    View: resources/views/manager/visit_attachments.blade.php
+    الملخص: مرفقات الزيارات المكتملة.
+
+27) URL: /manager/contact
+    Route: contact
+    Controller: Closure route
+    View: resources/views/manager/contact.blade.php
+    الملخص: صفحة معلومات التواصل.
+
+-------------------------------------
+[ج] صفحات المهندس
+
+28) URL: /engineer/dashboard
+    Route: engineer.dashboard
+    Controller: EngineerController@dashboard
+    View: resources/views/engineer/dashboard.blade.php
+    الملخص: لوحة المهندس (مهامي + دليل المواقع + تحديث حالة/تقرير المهمة).
+
+=====================================
+3) ملفات واجهة ليست صفحات مستقلة (لكن مهمة)
+=====================================
+29) resources/views/layouts/app.blade.php
+    النوع: Layout رئيسي لصفحات المدير.
+    الوظيفة: قائمة جانبية وروابط التنقل وحقن المحتوى.
+
+30) resources/views/engineer/partials/update_modal.blade.php
+    النوع: Partial (نافذة تحديث مهمة).
+    الوظيفة: نموذج تحديث حالة المهمة وإضافة الإفادة.
+
+31) resources/views/engineer/emails/task_completed.blade.php
+    النوع: قالب بريد Email.
+    الوظيفة: تنسيق رسالة إكمال المهمة.
+
+=====================================
+4) صفحات موجودة ولكن غير مرتبطة بشكل واضح حالياً
+=====================================
+32) resources/views/engineer/profile.blade.php
+    الملاحظة: لا يوجد Route ظاهر لعرضها في routes/web.php.
+    الملاحظة: الفورم يستخدم route('engineer.profile.update') وهذا المسار غير معرف حالياً.
+
+33) resources/views/engineer/engineer_dash.blade.php
+    الملاحظة: نسخة قديمة/تجريبية للوحة المهندس، ولا يوجد Route مباشر ظاهر لها.
+
+=====================================
+5) Endpoints خدمية (AJAX/JSON) تدعم الصفحات
+=====================================
+- GET /manager/smart-search
+  Controller: CustomerController@smartSearch
+  الوظيفة: بحث ذكي موحد في العملاء والمواقع.
+
+- GET /manager/customers/autocomplete
+  Route: customers.autocomplete
+  Controller: CustomerController@autocomplete
+  الوظيفة: اقتراحات سريعة أثناء كتابة بحث العملاء.
+
+- GET /sites-autocomplete
+  Route: sites.autocomplete
+  Controller: SiteController@autocomplete
+  الوظيفة: اقتراحات بحث المواقع.
+
+- GET /manager/get-sites/{customerId}
+  Controller: TaskController@getSites
+  الوظيفة: جلب مواقع عميل مختار في شاشة المهام.
+
+- GET /manager/get-incomplete-visits/{siteId}
+  Controller: TaskController@getIncompleteVisits
+  الوظيفة: جلب الزيارات غير المكتملة لموقع مختار.
+
+=====================================
+6) ملاحظات مهمة اكتشفتها أثناء الفهم الكامل
+=====================================
+1) تكرار Routes في routes/web.php:
+   - /manager/users مكرر أكثر من مرة.
+   - /manager/tasks مكرر.
+   - /manager/work-areas و /manager/work-areas/assign-sites مكررة.
+   - /manager/attachments وبعض مساراته مكررة.
+   - اسم route engineer.tasks.update معرف مرتين.
+   - logout معرف بصيغتين.
+
+2) إشارة إلى ManagerController في routes/web.php بينما ملفه غير موجود داخل app/Http/Controllers.
+
+3) عدم تطابق في الأرشيف:
+   - Route يستخدم CustomerController@forceDelete
+   - الموجود فعلياً في CustomerController هو forceDeleteArchive
+   - هذا قد يسبب خطأ عند الحذف النهائي من أرشيف العملاء.
+
+4) عدم تطابق محتمل في قالب البريد:
+   - Mail class يستدعي view('emails.task_completed')
+   - الموجود فعلياً: resources/views/engineer/emails/task_completed.blade.php
+   - يحتاج توحيد المسار إذا أردت تفعيل الإرسال دون أخطاء.
+
+=====================================
+نهاية الملخص
+=====================================

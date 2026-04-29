@@ -1,0 +1,81 @@
+﻿<?php
+require __DIR__ . '/../../vendor/autoload.php';
+$app = require __DIR__ . '/../../bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+
+$settings = App\Models\Setting::first();
+if (!$settings) {
+    echo json_encode(['ok' => false, 'error' => 'NO_SETTINGS'], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}
+
+$task = App\Models\Task::latest()->first();
+$engineer = App\Models\User::where('role', 'engineer')->whereNotNull('email')->first();
+
+if (!$task || !$engineer) {
+    echo json_encode([
+        'ok' => false,
+        'error' => !$task ? 'NO_TASK' : 'NO_ENGINEER',
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}
+
+$transportConfig = match ($settings->mail_encryption) {
+    'ssl' => ['scheme' => 'smtps', 'auto_tls' => false],
+    'tls' => ['scheme' => 'smtp', 'auto_tls' => true],
+    default => ['scheme' => 'smtp', 'auto_tls' => false],
+};
+
+$fromAddress = $settings->mail_from_address ?: config('mail.from.address');
+$fromName = $settings->mail_from_name ?: config('mail.from.name');
+$ehloDomain = 'localhost';
+if (!empty($fromAddress) && str_contains($fromAddress, '@')) {
+    $domain = trim((string) substr(strrchr($fromAddress, '@'), 1));
+    if ($domain !== '') {
+        $ehloDomain = $domain;
+    }
+} elseif (!empty($settings->mail_host)) {
+    $ehloDomain = (string) $settings->mail_host;
+}
+
+config([
+    'mail.default' => 'smtp',
+    'mail.from.address' => $fromAddress,
+    'mail.from.name' => $fromName,
+    'mail.mailers.smtp.transport' => 'smtp',
+    'mail.mailers.smtp.host' => $settings->mail_host,
+    'mail.mailers.smtp.port' => (int) $settings->mail_port,
+    'mail.mailers.smtp.username' => $settings->mail_username,
+    'mail.mailers.smtp.password' => $settings->mail_password,
+    'mail.mailers.smtp.scheme' => $transportConfig['scheme'],
+    'mail.mailers.smtp.auto_tls' => $transportConfig['auto_tls'],
+    'mail.mailers.smtp.timeout' => 30,
+    'mail.mailers.smtp.local_domain' => $ehloDomain,
+]);
+
+app(Illuminate\Mail\MailManager::class)->purge('smtp');
+
+try {
+    Illuminate\Support\Facades\Mail::mailer('smtp')->to($engineer->email)->send(new App\Mail\TaskAssignedNotification($task));
+    echo json_encode([
+        'ok' => true,
+        'message' => 'SENT',
+        'to' => $engineer->email,
+        'task_id' => $task->id,
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+} catch (Throwable $e) {
+    echo json_encode([
+        'ok' => false,
+        'message' => 'FAILED',
+        'error_class' => get_class($e),
+        'error' => $e->getMessage(),
+        'to' => $engineer->email,
+        'task_id' => $task->id,
+        'mail_host' => $settings->mail_host,
+        'mail_port' => $settings->mail_port,
+        'mail_encryption' => $settings->mail_encryption,
+        'from' => $fromAddress,
+        'ehlo' => $ehloDomain,
+    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit(1);
+}

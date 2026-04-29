@@ -1,0 +1,60 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ $mailTitle }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f7fa;direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;color:#1f2937;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5f7fa;margin:0;padding:24px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;">
+          <tr>
+            <td style="background:#0f172a;padding:18px 24px;color:#ffffff;">
+              <div style="font-size:20px;font-weight:700;line-height:1.6;">{{ $mailTitle }}</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Maintenance ERP</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:24px;">
+              <p style="margin:0 0 18px;font-size:14px;line-height:2;color:#374151;">{{ $mailMessage }}</p>
+
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;margin-bottom:18px;">
+                <tr>
+                  <td style="width:170px;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;font-weight:700;color:#475569;">رقم المهمة</td>
+                  <td style="background:#ffffff;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;color:#111827;">#{{ $task->id }}</td>
+                </tr>
+                <tr>
+                  <td style="width:170px;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;font-weight:700;color:#475569;">نوع المهمة</td>
+                  <td style="background:#ffffff;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;color:#111827;">{{ $typeLabel }}</td>
+                </tr>
+                <tr>
+                  <td style="width:170px;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;font-weight:700;color:#475569;">الحالة</td>
+                  <td style="background:#ffffff;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;color:#111827;">{{ $statusLabel }}</td>
+                </tr>
+                <tr>
+                  <td style="width:170px;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;font-weight:700;color:#475569;">العميل</td>
+                  <td style="background:#ffffff;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;color:#111827;">{{ $task->customer->name ?? 'غير مرتبط بعميل' }}</td>
+                </tr>
+                <tr>
+                  <td style="width:170px;background:#f8fafc;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;font-weight:700;color:#475569;">الموقع</td>
+                  <td style="background:#ffffff;border:1px solid #e5e7eb;padding:10px 12px;font-size:13px;color:#111827;">{{ $task->site->site_name ?? 'لا يوجد موقع' }}</td>
+                </tr>
+              </table>
+
+              <div style="margin-bottom:8px;font-size:13px;font-weight:700;color:#475569;">وصف المهمة</div>
+              <div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:14px;font-size:13px;line-height:2;color:#374151;white-space:pre-line;">{{ $task->description ?: 'لا يوجد وصف للمهمة.' }}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:0 24px 20px;font-size:11px;color:#94a3b8;line-height:1.8;">
+              هذه رسالة آلية من النظام، يرجى عدم الرد المباشر عليها.
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

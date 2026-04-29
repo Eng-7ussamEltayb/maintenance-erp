@@ -1,0 +1,56 @@
+﻿<?php
+
+namespace App\Mail;
+
+use App\Models\Task;
+use Illuminate\Bus\Queueable;
+use Illuminate\Mail\Mailable;
+use Illuminate\Queue\SerializesModels;
+use Symfony\Component\Mime\Email;
+
+class TaskAssignedNotification extends Mailable
+{
+    use Queueable, SerializesModels;
+
+    public $task;
+    public $mailTitle;
+    public $mailMessage;
+    public $mailSubject;
+
+    public function __construct(Task $task)
+    {
+        $this->task = $task;
+        $this->mailSubject = 'تم إسناد مهمة جديدة إليك';
+        $this->mailTitle = 'إشعار إسناد مهمة جديدة';
+
+        $typeLabel = match ($task->task_type) {
+            'visit' => 'زيارة دورية',
+            'extra_visit' => 'زيارة إضافية',
+            'emergency' => 'طوارئ',
+            default => 'مهمة عامة',
+        };
+
+        if ($task->task_type === 'extra_visit' && empty($task->site_id)) {
+            $this->mailMessage = 'تم إسناد زيارة إضافية جديدة بدون موقع (العميل لا يملك مواقع حالياً أو الموقع جديد غير مضاف). يرجى المتابعة وفق بيانات المهمة.';
+        } else {
+            $this->mailMessage = 'تم إسناد ' . $typeLabel . ' جديدة لك من قبل الإدارة. يرجى مراجعة التفاصيل والبدء في التنفيذ حسب الأولوية.';
+        }
+    }
+
+    public function build()
+    {
+        $fromAddress = config('mail.from.address');
+        $fromName = config('mail.from.name');
+
+        return $this->subject($this->mailSubject)
+            ->from($fromAddress, $fromName)
+            ->replyTo($fromAddress, $fromName)
+            ->view('emails.task_lifecycle')
+            ->text('emails.task_lifecycle_plain')
+            ->withSymfonyMessage(function (Email $message) use ($fromAddress) {
+                if (!empty($fromAddress)) {
+                    $message->returnPath($fromAddress);
+                }
+            });
+    }
+}

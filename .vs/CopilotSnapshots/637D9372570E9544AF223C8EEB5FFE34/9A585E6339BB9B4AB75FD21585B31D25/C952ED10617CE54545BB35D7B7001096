@@ -1,0 +1,145 @@
+﻿<?php
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Setting;
+use App\Services\StorageQuotaService;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
+
+class SettingController extends Controller
+{
+    // عرض صفحة الإعدادات
+    public function index()
+    {
+        // جلب الإعدادات (أول صف)، وإذا لم يوجد نقوم بإنشاته بأرقام افتراضية
+        $settings = Setting::firstOrCreate([], [
+            'new_contract_days' => 30,
+            'expiring_contract_days' => 30,
+            'visit_reminder_days' => 7,
+            'mail_enabled' => false,
+            'mail_mailer' => 'smtp',
+            'mail_host' => '',
+            'mail_port' => 587,
+            'mail_username' => '',
+            'mail_password' => '',
+            'mail_encryption' => 'tls',
+            'mail_from_address' => '',
+            'mail_from_name' => 'Maintenance ERP',
+            'email_assistant_mail_port' => 587,
+            'email_assistant_mail_encryption' => 'tls',
+            'email_assistant_mail_from_name' => 'Maintenance ERP',
+            'email_assistant_generate_limit' => 100,
+            'email_assistant_generate_used' => 0,
+            'engineer_tracking_enabled' => false,
+        ]);
+
+        $quotaStats = app(StorageQuotaService::class)->getStats();
+
+        return view('manager.settings', compact('settings', 'quotaStats'));
+    }
+
+    // حفظ التعديلات
+    public function update(Request $request)
+    {
+        $section = $request->input('section', 'all');
+
+        $settings = Setting::firstOrCreate([], [
+            'new_contract_days' => 30,
+            'expiring_contract_days' => 30,
+            'visit_reminder_days' => 7,
+            'mail_enabled' => false,
+            'mail_mailer' => 'smtp',
+            'mail_host' => '',
+            'mail_port' => 587,
+            'mail_username' => '',
+            'mail_password' => '',
+            'mail_encryption' => 'tls',
+            'mail_from_address' => '',
+            'mail_from_name' => 'Maintenance ERP',
+            'email_assistant_mail_port' => 587,
+            'email_assistant_mail_encryption' => 'tls',
+            'email_assistant_mail_from_name' => 'Maintenance ERP',
+            'email_assistant_generate_limit' => 100,
+            'email_assistant_generate_used' => 0,
+            'engineer_tracking_enabled' => false,
+        ]);
+
+        $payload = [];
+        $message = 'تم تحديث الإعدادات بنجاح ✓';
+
+        if ($section === 'system_rules') {
+            $validated = $request->validate([
+                'new_contract_days' => 'required|integer|min:1|max:3650',
+                'expiring_contract_days' => 'required|integer|min:1|max:3650',
+                'visit_reminder_days' => 'required|integer|min:1|max:3650',
+            ]);
+
+            $payload = [
+                'new_contract_days' => $validated['new_contract_days'],
+                'expiring_contract_days' => $validated['expiring_contract_days'],
+                'visit_reminder_days' => $validated['visit_reminder_days'],
+            ];
+
+            $message = 'تم حفظ إعدادات التشغيل الزمنية بنجاح ✓';
+        } elseif ($section === 'mail_settings') {
+            $validated = $request->validate([
+                'mail_enabled' => 'nullable|boolean',
+                'mail_mailer' => 'nullable|string|max:50',
+                'mail_host' => 'nullable|string|max:255',
+                'mail_port' => 'nullable|integer|min:1|max:65535',
+                'mail_username' => 'nullable|string|max:255',
+                'mail_password' => 'nullable|string|max:255',
+                'mail_encryption' => 'nullable|in:tls,ssl,null,none',
+                'mail_from_address' => 'nullable|email|max:255',
+                'mail_from_name' => 'nullable|string|max:255',
+            ]);
+
+            $payload = [
+                'mail_enabled' => $request->boolean('mail_enabled'),
+                'mail_mailer' => $validated['mail_mailer'] ?? 'smtp',
+                'mail_host' => $validated['mail_host'] ?? null,
+                'mail_port' => $validated['mail_port'] ?? 587,
+                'mail_username' => $validated['mail_username'] ?? null,
+                'mail_password' => $validated['mail_password'] ?? null,
+                'mail_encryption' => ($validated['mail_encryption'] ?? 'tls') === 'none' ? null : ($validated['mail_encryption'] ?? 'tls'),
+                'mail_from_address' => $validated['mail_from_address'] ?? null,
+                'mail_from_name' => $validated['mail_from_name'] ?? 'Maintenance ERP',
+            ];
+
+            $message = 'تم حفظ إعدادات البريد بنجاح ✓';
+        } elseif ($section === 'tracking_settings') {
+            $validated = $request->validate([
+                'engineer_tracking_enabled' => 'nullable|boolean',
+            ]);
+
+            $payload = [
+                'engineer_tracking_enabled' => (bool) ($validated['engineer_tracking_enabled'] ?? $request->boolean('engineer_tracking_enabled')),
+            ];
+
+            $message = 'تم حفظ إعدادات تتبع المهندسين بنجاح ✓';
+        } elseif ($section === 'email_assistant') {
+            $validated = $request->validate([
+                'company_name'             => 'nullable|string|max:255',
+                'email_assistant_enabled'  => 'nullable|boolean',
+                'email_assistant_mail_host' => 'nullable|string|max:255',
+                'email_assistant_mail_port' => 'nullable|integer|min:1|max:65535',
+                'email_assistant_mail_username' => 'nullable|string|max:255',
+                'email_assistant_mail_password' => 'nullable|string|max:255',
+                'email_assistant_mail_encryption' => 'nullable|in:tls,ssl,null,none',
+                'email_assistant_mail_from_address' => 'nullable|email|max:255',
+                'email_assistant_mail_from_name' => 'nullable|string|max:255',
+                'email_assistant_generate_limit' => 'nullable|integer|min:1|max:100000',
+            ]);
+
+            $payload = [
+                'company_name'            => $validated['company_name'] ?? null,
+                'email_assistant_enabled' => $request->boolean('email_assistant_enabled'),
+                // لا نظهر رابط N8N في الواجهة، ونحافظ على القيمة الحالية ما لم يتم تمريرها يدويًا
+                'n8n_webhook_url' => $request->filled('n8n_webhook_url')
+                    ? $request->input('n8n_webhook_url')
+                    : $settings->n8n_webhook_url,
+                'email_assistant_mail_host' => $validated['email_assistant_mail_host'] ?? null,
+                'email_assistant_mail_port' => $validated['email_assistant_mail_port'] ?? 587,
+                'email_assistant_mail_username' => $validated['email_assistant_mail_username'] ?? null,
+                'email_assistant_mail_password' => $validated['email_assistant_mail_password'
